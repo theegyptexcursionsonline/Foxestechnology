@@ -9,7 +9,7 @@
  */
 import { showPersonCheck, solveProofOfWork, takePersonCheck, type ProofOfWork } from '@/lib/signup-proof';
 
-export type EmailSignupResult = 'ok' | 'rate_limited' | 'address_not_accepted' | 'address_undeliverable' | 'error';
+export type EmailSignupResult = 'ok' | 'rate_limited' | 'address_not_accepted' | 'address_undeliverable' | 'person_check' | 'error';
 
 /** Name of the field no person sees or fills; a sign-up that arrives with it filled is refused. */
 export const SIGNUP_TRAP_FIELD = 'website';
@@ -69,7 +69,7 @@ export function prepareEmailSignup(from?: unknown): void {
   }
 }
 
-export type SignupProof = { token?: string; pow?: number; turnstile?: string };
+export type SignupProof = { token?: string; pow?: number; turnstile?: string; needsPersonCheck?: boolean };
 
 /** What the endpoint needs with a sign-up: a fresh ticket, old enough, its puzzle's answer, the person check. Used once. */
 export async function takeSignupTicket(from?: unknown): Promise<SignupProof> {
@@ -83,6 +83,8 @@ export async function takeSignupTicket(from?: unknown): Promise<SignupProof> {
   if (!current) return {};
   if (current.siteKey && form) showPersonCheck(form, current.siteKey);
   const [solution, turnstile] = await Promise.all([current.solution, current.siteKey ? takePersonCheck(form) : Promise.resolve(null)]);
+  // The check is on and the visitor has not passed it yet: send nothing, ask them to tick the box.
+  if (current.siteKey && !turnstile) return { needsPersonCheck: true };
   const wait = TICKET_MIN_AGE_MS - (Date.now() - current.at);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
   return { token: current.token, pow: solution ?? undefined, turnstile: turnstile ?? undefined };
@@ -98,7 +100,8 @@ export async function submitEmailSignup(
   { category, magnet, source, trap = '', form }: { category: string; magnet: string; source?: string; trap?: string; form?: unknown },
 ): Promise<EmailSignupResult> {
   try {
-    const proof = await takeSignupTicket(form);
+    const { needsPersonCheck, ...proof } = await takeSignupTicket(form);
+    if (needsPersonCheck) return 'person_check';
     const res = await fetch('/api/leads/magnet', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -129,5 +132,6 @@ export const PRIORITY_LIST_MESSAGES = {
   rate_limited: 'Too many attempts. Please wait a moment and try again.',
   address_not_accepted: 'We could not accept that address. Please use another one, or request access instead.',
   address_undeliverable: 'That address cannot receive email. Please check it for typos.',
+  person_check: 'Please tick “Verify you are human” above, then press the button again.',
   error: 'Something went wrong. Please try again in a moment.',
 } as const;

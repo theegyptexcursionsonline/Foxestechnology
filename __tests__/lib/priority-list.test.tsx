@@ -174,6 +174,30 @@ describe('person check', () => {
     expect(reset).toHaveBeenCalledWith('widget-1');
   });
 
+  it('when Cloudflare wants a tick, sends nothing and asks for it; the next press after the tick goes through', async () => {
+    let tick: ((answer: string) => void) | null = null;
+    const render = vi.fn((_el: HTMLElement, options: Record<string, unknown>) => {
+      tick = options.callback as (answer: string) => void;
+      return 'widget-1';
+    });
+    window.turnstile = { render, reset: vi.fn(), remove: vi.fn() };
+    const site = fakeSite({ extra: { turnstileSiteKey: 'public-key' } });
+    const form = renderForm().container.querySelector('form') as HTMLFormElement;
+
+    const first = joinPriorityList('qa@example.test', '/', '', form);
+    await vi.advanceTimersByTimeAsync(7_000);
+    expect(await first).toBe('person_check');
+    expect(signupBody(site)).toBeUndefined();
+    expect(PRIORITY_LIST_MESSAGES.person_check).toMatch(/Verify you are human/);
+
+    tick!('person-answer');
+    const second = joinPriorityList('qa@example.test', '/', '', form);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(await second).toBe('ok');
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(signupBody(site)).toMatchObject({ turnstile: 'person-answer' });
+  });
+
   it('is not loaded when the site has it off', async () => {
     const render = vi.fn(() => 'w');
     window.turnstile = { render, reset: vi.fn(), remove: vi.fn() };

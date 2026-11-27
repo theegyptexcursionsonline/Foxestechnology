@@ -23,13 +23,14 @@ const MOBILE_MIN_SCROLL_DEPTH = 0.45;
 const MOUNT_GRACE_MS = 4_000;
 
 // Said by the pop-up itself rather than the page copy, so they are kept in both languages here.
-const MESSAGES: Record<Locale, { rateLimited: string; failed: string; network: string; close: string; email: string; undeliverable: string; notAccepted: string }> = {
+const MESSAGES: Record<Locale, { rateLimited: string; failed: string; network: string; close: string; email: string; undeliverable: string; notAccepted: string; personCheck: string }> = {
   en: {
     rateLimited: 'Too many requests. Try again in a minute.',
     failed: 'Something went wrong. Please try again.',
     network: 'Network error. Please try again.',
     undeliverable: 'That address cannot receive email. Please check it for typos.',
     notAccepted: 'We could not accept that address. Please use another one.',
+    personCheck: 'Please tick “Verify you are human” above, then send again.',
     close: 'Got it',
     email: 'Email',
   },
@@ -39,6 +40,7 @@ const MESSAGES: Record<Locale, { rateLimited: string; failed: string; network: s
     network: 'تعذّر الاتصال. حاول مرة أخرى.',
     undeliverable: 'لا يمكن لهذا العنوان استقبال البريد. يُرجى التحقق من كتابته.',
     notAccepted: 'تعذّر قبول هذا العنوان. يُرجى استخدام عنوان آخر.',
+    personCheck: 'يُرجى التأشير على مربع التحقق أعلاه ثم الإرسال مرة أخرى.',
     close: 'حسنًا',
     email: 'البريد الإلكتروني',
   },
@@ -167,7 +169,12 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
     const form = e.currentTarget as HTMLFormElement;
 
     try {
-      const proof = await takeSignupTicket(form);
+      const { needsPersonCheck, ...proof } = await takeSignupTicket(form);
+      if (needsPersonCheck) {
+        setStatus('error');
+        setErrorMessage(MESSAGES[locale].personCheck);
+        return;
+      }
       const res = await fetch('/api/leads/magnet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

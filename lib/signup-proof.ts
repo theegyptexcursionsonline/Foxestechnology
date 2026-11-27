@@ -92,8 +92,12 @@ export function showPersonCheck(form: HTMLFormElement, siteKey: string): void {
   );
 }
 
-/** The person check's answer for this form, waiting up to `timeoutMs` for it; then resets it for next time. */
-export async function takePersonCheck(form: HTMLFormElement | null, timeoutMs = 20_000): Promise<string | null> {
+/**
+ * The person check's answer for this form, waiting up to `timeoutMs` for the usual invisible
+ * check to finish. When Cloudflare wants the visitor to tick its box, this returns null and the
+ * form asks them to; the widget keeps the tick for their next press. Reset after each use.
+ */
+export async function takePersonCheck(form: HTMLFormElement | null, timeoutMs = 6_000): Promise<string | null> {
   if (!form) return null;
   const widget = await widgets.get(form);
   if (!widget) return null;
