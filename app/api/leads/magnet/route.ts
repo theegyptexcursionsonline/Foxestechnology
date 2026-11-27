@@ -8,6 +8,7 @@ import {
   usedTickets,
   verifyFormToken,
 } from '@/lib/signup-guard';
+import { describeEmailCheck, verifyEmailAddress } from '@/lib/email-verify';
 
 export const runtime = 'nodejs';
 
@@ -90,7 +91,7 @@ function validate(body: unknown): { ok: true; data: MagnetPayload } | { ok: fals
   };
 }
 
-async function notify(payload: MagnetPayload) {
+async function notify(payload: MagnetPayload, addressCheck: string) {
   const utmLines = payload.utm
     ? Object.entries(payload.utm)
         .map(([k, v]) => `  ${k}: ${v}`)
@@ -105,6 +106,7 @@ async function notify(payload: MagnetPayload) {
     `Category: ${payload.category}`,
     `Locale:   ${payload.locale}`,
     `Source:   ${payload.source ?? '(none)'}`,
+    `Address:  ${addressCheck}`,
     '',
     'UTM:',
     utmLines,
@@ -117,6 +119,7 @@ async function notify(payload: MagnetPayload) {
       <p style="margin: 4px 0; color: #334155;"><strong>Magnet:</strong> ${escapeHtml(payload.magnet)}</p>
       <p style="margin: 4px 0; color: #334155;"><strong>Locale:</strong> ${escapeHtml(payload.locale)}</p>
       <p style="margin: 4px 0; color: #334155;"><strong>Source:</strong> ${escapeHtml(payload.source ?? '—')}</p>
+      <p style="margin: 4px 0; color: #334155;"><strong>Address check:</strong> ${escapeHtml(addressCheck)}</p>
       <p style="margin: 12px 0 0; color: #64748b; font-size: 13px;">Tag: lead-magnet:${escapeHtml(payload.category)}</p>
     </div>
   `;
@@ -189,13 +192,20 @@ export async function POST(req: NextRequest) {
   }
   if (looksMachineMade(result.data.email)) return refuse('machine_made_address', 'address_not_accepted');
 
+  // The address must be able to receive e-mail: a real domain with a mail server, not a throwaway inbox.
+  const addressCheck = await verifyEmailAddress(result.data.email);
+  if (!addressCheck.ok) {
+    return refuse(`address_${addressCheck.reason}`, addressCheck.reason === 'disposable' ? 'address_not_accepted' : 'address_undeliverable');
+  }
+  if (!addressCheck.verified) console.warn('[leads/magnet] address not checked: domain lookup did not answer');
+
   // Already told to the team in the last day, under this or another spelling: nothing new to send.
   const mailbox = `${result.data.category}|${canonicalAddress(result.data.email)}`;
   if (toldMailboxes.has(mailbox)) return NextResponse.json({ ok: true });
   // Claimed before the send so two requests arriving together cannot both notify.
   toldMailboxes.add(mailbox);
 
-  const [mail, backend] = await Promise.all([notify(result.data), forwardToBackend(result.data)]);
+  const [mail, backend] = await Promise.all([notify(result.data, describeEmailCheck(addressCheck)), forwardToBackend(result.data)]);
 
   if (!mail.sent && !backend.forwarded) {
     toldMailboxes.delete(mailbox);

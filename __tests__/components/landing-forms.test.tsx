@@ -197,6 +197,19 @@ describe('"write to me" pop-up', () => {
     expect(dialog.textContent).not.toMatch(/template|audit|cheat sheet|benchmark|PDF|free/i);
   });
 
+  it.each([
+    ['en', 'address_undeliverable', /cannot receive email/],
+    ['ar', 'address_undeliverable', /لا يمكن لهذا العنوان استقبال البريد/],
+    ['en', 'address_not_accepted', /could not accept that address/],
+    ['ar', 'address_not_accepted', /تعذّر قبول هذا العنوان/],
+  ] as const)('in %s, says why an address was refused (%s)', async (locale, error, message) => {
+    fakeFetch({ ok: false, status: 400, body: { ok: false, error } });
+    const { copy } = renderPopUp(locale);
+    fireEvent.change(screen.getByPlaceholderText(copy.exitIntent.emailPlaceholder), { target: { value: 'qa@example.test' } });
+    fireEvent.submit(screen.getByRole('dialog').querySelector('form')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent(message);
+  });
+
   it('records the address before it says thank you', async () => {
     const fetchMock = fakeFetch({ ok: true, status: 200, body: { ok: true } });
     const { copy } = renderPopUp('en');

@@ -7,7 +7,7 @@
  * the endpoint confirms it, so no form ever says "you're on the list" or "subscribed" for an
  * address that was not recorded.
  */
-export type EmailSignupResult = 'ok' | 'rate_limited' | 'address_not_accepted' | 'error';
+export type EmailSignupResult = 'ok' | 'rate_limited' | 'address_not_accepted' | 'address_undeliverable' | 'error';
 
 /** Name of the field no person sees or fills; a sign-up that arrives with it filled is refused. */
 export const SIGNUP_TRAP_FIELD = 'website';
@@ -77,7 +77,10 @@ export async function submitEmailSignup(
     });
     if (res.status === 429) return 'rate_limited';
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
-    if (!res.ok) return data?.error === 'address_not_accepted' ? 'address_not_accepted' : 'error';
+    if (!res.ok) {
+      if (data?.error === 'address_not_accepted' || data?.error === 'address_undeliverable') return data.error;
+      return 'error';
+    }
     return data?.ok ? 'ok' : 'error';
   } catch {
     return 'error';
@@ -96,5 +99,6 @@ export const PRIORITY_LIST_MESSAGES = {
   success: 'You’re on the list. We’ll email you when access opens.',
   rate_limited: 'Too many attempts. Please wait a moment and try again.',
   address_not_accepted: 'We could not accept that address. Please use another one, or request access instead.',
+  address_undeliverable: 'That address cannot receive email. Please check it for typos.',
   error: 'Something went wrong. Please try again in a moment.',
 } as const;

@@ -105,6 +105,14 @@ describe('sign-up ticket', () => {
     expect(await sending).toBe('address_not_accepted');
     expect(PRIORITY_LIST_MESSAGES.address_not_accepted).toMatch(/another one/i);
   });
+
+  it('asks the visitor to check for typos when the address cannot receive e-mail', async () => {
+    fakeSite({ signup: { ok: false, status: 400, body: { ok: false, error: 'address_undeliverable' } } });
+    const sending = joinPriorityList('qa@example.test');
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(await sending).toBe('address_undeliverable');
+    expect(PRIORITY_LIST_MESSAGES.address_undeliverable).toMatch(/typos/i);
+  });
 });
 
 describe('trap field', () => {

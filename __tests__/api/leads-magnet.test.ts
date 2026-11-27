@@ -7,6 +7,11 @@ import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/leads/magnet/route';
 import { issueFormToken, toldMailboxes, usedTickets } from '@/lib/signup-guard';
+import { clearEmailDomainCache, emailDns } from '@/lib/email-verify';
+
+/** Name-server answers in these tests; every domain has a mail server unless a test says otherwise. */
+const mxFor = vi.fn();
+const dnsError = (code: string) => Object.assign(new Error(code), { code });
 
 let ipCounter = 0;
 const freshIp = () => `198.51.100.${(ipCounter += 1)}`;
@@ -36,6 +41,12 @@ beforeEach(() => {
   fetchMock.mockReset();
   usedTickets.clear();
   toldMailboxes.clear();
+  clearEmailDomainCache();
+  mxFor.mockReset();
+  mxFor.mockResolvedValue([{ exchange: 'mx.mail.example.test', priority: 10 }]);
+  vi.spyOn(emailDns, 'resolveMx').mockImplementation((domain: string) => mxFor(domain));
+  vi.spyOn(emailDns, 'resolve4').mockRejectedValue(dnsError('ENODATA'));
+  vi.spyOn(emailDns, 'resolve6').mockRejectedValue(dnsError('ENODATA'));
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -197,6 +208,57 @@ describe('POST /api/leads/magnet', () => {
       expect(line).toContain('machine_made_address');
       expect(line).not.toContain('a.bc.defg');
       expect(line).not.toContain('@');
+    });
+  });
+
+  describe('the address must be able to receive e-mail', () => {
+    beforeEach(() => {
+      vi.stubEnv('MAILGUN_API_KEY', 'test-key');
+      vi.stubEnv('MAILGUN_DOMAIN', 'mail.example.test');
+      vi.stubEnv('LEADS_NOTIFY_TO', 'team@foxes.example.test');
+      fetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => 'queued' });
+    });
+
+    it('tells the team the address was checked, and against which mail server', async () => {
+      expect((await post(VALID)).status).toBe(200);
+      const sent = new URLSearchParams(fetchMock.mock.calls[0][1].body as string);
+      expect(sent.get('text')).toContain('Address:  Domain accepts e-mail (mail server mx.mail.example.test)');
+      expect(sent.get('html')).toContain('Address check:');
+      expect(mxFor).toHaveBeenCalledWith('example.test');
+    });
+
+    it.each([
+      ['a domain that does not exist (a typo)', () => mxFor.mockRejectedValue(dnsError('ENOTFOUND'))],
+      ['a domain that says it takes no e-mail (null MX)', () => mxFor.mockResolvedValue([{ exchange: '', priority: 0 }])],
+      ['a domain with no mail server and no address', () => mxFor.mockRejectedValue(dnsError('ENODATA'))],
+    ])('refuses %s, asks the visitor to check it, and e-mails nobody', async (_label, setUp) => {
+      setUp();
+      const res = await post(VALID);
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'address_undeliverable' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('refuses a throwaway inbox without looking it up', async () => {
+      const res = await post({ ...VALID, email: `qa@${['mailinator', 'com'].join('.')}` });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'address_not_accepted' });
+      expect(mxFor).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('takes a domain with no MX that accepts mail at its own address', async () => {
+      mxFor.mockRejectedValue(dnsError('ENODATA'));
+      vi.mocked(emailDns.resolve4).mockResolvedValue(['192.0.2.10']);
+      expect((await post(VALID)).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('lets the sign-up through, marked not checked, when the name servers do not answer', async () => {
+      mxFor.mockRejectedValue(dnsError('ESERVFAIL'));
+      expect((await post(VALID)).status).toBe(200);
+      const sent = new URLSearchParams(fetchMock.mock.calls[0][1].body as string);
+      expect(sent.get('text')).toContain('Not checked: the domain lookup did not answer in time');
     });
   });
 

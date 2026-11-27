@@ -20,6 +20,7 @@
     "algoliasearch": "^4.25.3",
     "framer-motion": "^12.23.3",
     "lucide-react": "^0.544.0",
+    "mailchecker": "6.0.21",
     "next": "15.5.28",
     "react": "19.0.0",
     "react-dom": "19.0.0",
