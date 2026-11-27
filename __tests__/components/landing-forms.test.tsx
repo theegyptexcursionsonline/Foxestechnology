@@ -12,6 +12,7 @@ import OperatorExitIntent from '@/components/operators/OperatorExitIntent';
 import OperatorHeader from '@/components/operators/OperatorHeader';
 import { CurrencyProvider } from '@/components/operators/CurrencyContext';
 import { getOperatorCopy, type Locale, type OperatorCategory } from '@/lib/i18n/operators';
+import { signupPosts } from '../helpers/signup-posts';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -203,7 +204,8 @@ describe('"write to me" pop-up', () => {
     fireEvent.submit(screen.getByRole('dialog').querySelector('form')!);
 
     expect(await screen.findByText(copy.exitIntent.successTitle)).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0];
+    expect(signupPosts(fetchMock)).toHaveLength(1);
+    const [url, init] = signupPosts(fetchMock)[0];
     expect(url).toBe('/api/leads/magnet');
     expect(JSON.parse(init.body)).toMatchObject({ email: 'qa@example.test', category: 'ai-voice', locale: 'en' });
   });

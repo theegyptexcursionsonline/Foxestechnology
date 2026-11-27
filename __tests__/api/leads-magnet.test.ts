@@ -6,18 +6,24 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/leads/magnet/route';
+import { issueFormToken, toldMailboxes, usedTickets } from '@/lib/signup-guard';
 
 let ipCounter = 0;
 const freshIp = () => `198.51.100.${(ipCounter += 1)}`;
 
 const VALID = { email: 'qa@example.test', category: 'coming-soon', magnet: 'Priority list', locale: 'en', honeypot: '' };
 
-function post(body: unknown, ip = freshIp()) {
+/** A form ticket as the page would hold it: issued by this site a few seconds ago. */
+const ticket = (ageMs = 5_000) => issueFormToken(process.env, Date.now() - ageMs) ?? undefined;
+
+/** Posts as one of our forms does, with its ticket; `raw` posts the body exactly as given. */
+function post(body: unknown, ip = freshIp(), { raw = false }: { raw?: boolean } = {}) {
+  const sent = raw || typeof body !== 'object' || body === null ? body : { token: ticket(), ...body };
   return POST(
     new NextRequest('http://localhost/api/leads/magnet', {
       method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip },
-      body: typeof body === 'string' ? body : JSON.stringify(body),
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': ip, 'user-agent': 'vitest' },
+      body: typeof sent === 'string' ? sent : JSON.stringify(sent),
     }),
   );
 }
@@ -28,6 +34,8 @@ const fetchMock = vi.fn();
 
 beforeEach(() => {
   fetchMock.mockReset();
+  usedTickets.clear();
+  toldMailboxes.clear();
   vi.stubGlobal('fetch', fetchMock);
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -106,6 +114,90 @@ describe('POST /api/leads/magnet', () => {
     for (let i = 0; i < 6; i += 1) expect((await post({ ...VALID, email: 'x' }, ip)).status).toBe(400);
     expect((await post(VALID, ip)).status).toBe(429);
     expect((await post({ ...VALID, email: 'x' })).status).toBe(400);
+  });
+
+  describe('scripted sign-ups', () => {
+    // Addresses are assembled here so the source holds no real provider address.
+    const dotBlind = (local: string) => `${local}@${['gmail', 'com'].join('.')}`;
+
+    beforeEach(() => {
+      vi.stubEnv('MAILGUN_API_KEY', 'test-key');
+      vi.stubEnv('MAILGUN_DOMAIN', 'mail.example.test');
+      vi.stubEnv('LEADS_NOTIFY_TO', 'team@foxes.example.test');
+      fetchMock.mockResolvedValue({ ok: true, status: 200, text: async () => 'queued' });
+    });
+
+    it.each([
+      ['no form ticket (posted straight to the endpoint)', () => undefined],
+      ['a made-up ticket', () => 'abc.def.ghi'],
+      ['a ticket signed by someone else', () => issueFormToken({ MAILGUN_API_KEY: 'other-key' }, Date.now() - 5_000)],
+      ['a ticket sent back faster than a person can type', () => ticket(200)],
+      ['a ticket that has expired', () => ticket(31 * 60 * 1000)],
+    ])('refuses a sign-up with %s and e-mails nobody', async (_label, token) => {
+      const res = await post({ ...VALID, token: token() }, freshIp(), { raw: true });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'verification_failed' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('lets one ticket carry one sign-up only', async () => {
+      const token = ticket();
+      expect((await post({ ...VALID, token }, freshIp(), { raw: true })).status).toBe(200);
+      const again = await post({ ...VALID, email: 'second@example.test', token }, freshIp(), { raw: true });
+      expect(again.status).toBe(400);
+      expect(await again.json()).toEqual({ ok: false, error: 'verification_failed' });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('refuses the dot-scattered address the inbox kept receiving, even with a good ticket', async () => {
+      const res = await post({ ...VALID, email: dotBlind('a.bc.defg.h.1.2') });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'address_not_accepted' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it('still takes an ordinary dotted name', async () => {
+      expect((await post({ ...VALID, email: dotBlind('first.m.last') })).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('tells the team about one mailbox once, however it is spelled', async () => {
+      expect((await post({ ...VALID, email: dotBlind('jane.doe') })).status).toBe(200);
+      for (const spelling of ['janedoe', 'Jane.Doe', 'j.anedoe', 'jane.doe+list']) {
+        const res = await post({ ...VALID, email: dotBlind(spelling) });
+        expect(res.status).toBe(200);
+        expect(await res.json()).toEqual({ ok: true });
+      }
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('tells the team again when the same person joins a different list', async () => {
+      expect((await post(VALID)).status).toBe(200);
+      expect((await post({ ...VALID, category: 'newsletter', magnet: 'Footer newsletter' })).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends one notice when the same address arrives twice at the same moment', async () => {
+      const [a, b] = await Promise.all([post(VALID), post(VALID)]);
+      expect([a.status, b.status]).toEqual([200, 200]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not count an address as told when the notice failed, so a retry is sent', async () => {
+      fetchMock.mockResolvedValueOnce({ ok: false, status: 500, text: async () => 'down' });
+      expect((await post(VALID)).status).toBe(502);
+      expect((await post(VALID)).status).toBe(200);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+    });
+
+    it('logs why it refused without writing the address down', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      await post({ ...VALID, email: dotBlind('a.bc.defg.h.1.2') });
+      const line = warn.mock.calls.map((call) => call.join(' ')).join('\n');
+      expect(line).toContain('machine_made_address');
+      expect(line).not.toContain('a.bc.defg');
+      expect(line).not.toContain('@');
+    });
   });
 
   describe('destination', () => {

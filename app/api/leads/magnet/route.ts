@@ -1,11 +1,33 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CATEGORY_PATTERN, cleanLine, cleanUtm, escapeHtml, sendLeadMail } from '@/lib/lead-delivery';
+import {
+  addressFingerprint,
+  canonicalAddress,
+  looksMachineMade,
+  toldMailboxes,
+  usedTickets,
+  verifyFormToken,
+} from '@/lib/signup-guard';
 
 export const runtime = 'nodejs';
 
 const RATE_LIMIT_MAX = 6;
 const RATE_LIMIT_WINDOW_MS = 60 * 1000;
 const submissions = new Map<string, number[]>();
+
+/** Why a sign-up was turned away, without the address, so abuse can be read from the log. */
+function logRefusal(req: NextRequest, reason: string, payload: MagnetPayload) {
+  console.warn(
+    '[leads/magnet] refused',
+    JSON.stringify({
+      reason,
+      category: payload.category,
+      mailbox: addressFingerprint(payload.email),
+      agent: (req.headers.get('user-agent') ?? '').slice(0, 120),
+      country: req.headers.get('x-country') ?? req.headers.get('x-nf-country') ?? undefined,
+    }),
+  );
+}
 
 interface MagnetPayload {
   email: string;
@@ -153,9 +175,30 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
   }
 
+  const refuse = (reason: string, error: string) => {
+    logRefusal(req, reason, result.data);
+    return NextResponse.json({ ok: false, error }, { status: 400 });
+  };
+
+  // The address came from a script, not from someone at one of our forms.
+  const ticket = verifyFormToken((body as Record<string, unknown>).token);
+  if (!ticket.ok) return refuse(ticket.reason, 'verification_failed');
+  if (ticket.enforced) {
+    if (usedTickets.has(ticket.nonce)) return refuse('token_reused', 'verification_failed');
+    usedTickets.add(ticket.nonce);
+  }
+  if (looksMachineMade(result.data.email)) return refuse('machine_made_address', 'address_not_accepted');
+
+  // Already told to the team in the last day, under this or another spelling: nothing new to send.
+  const mailbox = `${result.data.category}|${canonicalAddress(result.data.email)}`;
+  if (toldMailboxes.has(mailbox)) return NextResponse.json({ ok: true });
+  // Claimed before the send so two requests arriving together cannot both notify.
+  toldMailboxes.add(mailbox);
+
   const [mail, backend] = await Promise.all([notify(result.data), forwardToBackend(result.data)]);
 
   if (!mail.sent && !backend.forwarded) {
+    toldMailboxes.delete(mailbox);
     console.error('[leads/magnet] all delivery channels failed', mail.reason);
     return NextResponse.json({ ok: false, error: 'delivery_failed' }, { status: 502 });
   }

@@ -10,6 +10,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ComingSoonPage from '@/app/coming-soon/page';
 import ExitIntentModal from '@/components/ExitIntentModal';
+import { signupPosts } from '../helpers/signup-posts';
 
 function mockFetch(response: { ok: boolean; status: number; body?: unknown }) {
   const fetchMock = vi.fn().mockResolvedValue({
@@ -64,8 +65,8 @@ describe('coming-soon page', () => {
     fillAndSubmit(container.querySelector('form') as HTMLFormElement);
 
     await waitFor(() => expect(screen.getAllByText(/you.re on the list/i).length).toBeGreaterThan(0));
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0];
+    expect(signupPosts(fetchMock)).toHaveLength(1);
+    const [url, init] = signupPosts(fetchMock)[0];
     expect(url).toBe('/api/leads/magnet');
     expect(JSON.parse(init.body)).toMatchObject({ email: 'qa@example.com', category: 'coming-soon' });
   });
@@ -93,8 +94,8 @@ describe('coming-soon page', () => {
     await act(async () => {
       fireEvent.submit(host.querySelector('form')!);
     });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ email: 'early@example.test' });
+    await waitFor(() => expect(signupPosts(fetchMock)).toHaveLength(1));
+    expect(JSON.parse(signupPosts(fetchMock)[0][1].body)).toMatchObject({ email: 'early@example.test' });
   });
 
   it('shows an error, not a confirmation, when the sign-up is not recorded', async () => {
@@ -121,7 +122,7 @@ describe('coming-soon exit pop-up', () => {
     fillAndSubmit(document.querySelector('form') as HTMLFormElement);
 
     await waitFor(() => expect(screen.getByText(/you.re on the list/i)).toBeInTheDocument());
-    expect(fetchMock.mock.calls[0][0]).toBe('/api/leads/magnet');
+    expect(signupPosts(fetchMock).map(([url]) => url)).toEqual(['/api/leads/magnet']);
   });
 
   it('shows an error when the email cannot be recorded', async () => {

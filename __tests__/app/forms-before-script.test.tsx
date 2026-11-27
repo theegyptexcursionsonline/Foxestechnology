@@ -18,6 +18,7 @@ import { RequestAccessForm } from '@/app/request-access/RequestAccessForm';
 import Footer from '@/components/Footer';
 import LeadForm from '@/components/operators/LeadForm';
 import { getOperatorCopy } from '@/lib/i18n/operators';
+import { signupPosts } from '../helpers/signup-posts';
 
 vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element
@@ -92,7 +93,7 @@ describe('footer sign-up: an address typed before the page finished loading', ()
     await act(async () => {
       fireEvent.submit(field().form!);
     });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({ email: 'early@example.test' });
+    await waitFor(() => expect(signupPosts(fetchMock)).toHaveLength(1));
+    expect(JSON.parse(signupPosts(fetchMock)[0][1].body)).toMatchObject({ email: 'early@example.test' });
   });
 });

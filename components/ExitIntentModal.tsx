@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Sparkles, Bell } from 'lucide-react';
-import { joinPriorityList, PRIORITY_LIST_MESSAGES, type EmailSignupResult } from '@/lib/priority-list';
+import { joinPriorityList, prepareEmailSignup, readSignupTrap, PRIORITY_LIST_MESSAGES, type EmailSignupResult } from '@/lib/priority-list';
+import SignupTrap from '@/components/SignupTrap';
 
 interface ExitIntentModalProps {
   isOpen: boolean;
@@ -39,6 +40,7 @@ export default function ExitIntentModal({ isOpen, onClose, onEmailSubmit }: Exit
     const result: EmailSignupResult = await joinPriorityList(
       email,
       typeof window !== 'undefined' ? window.location.pathname : undefined,
+      readSignupTrap(e.currentTarget),
     );
     if (result !== 'ok') {
       setStatus('error');
@@ -195,8 +197,11 @@ export default function ExitIntentModal({ isOpen, onClose, onEmailSubmit }: Exit
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
                   onSubmit={handleSubmit}
-                  className="space-y-4"
+                  onFocus={prepareEmailSignup}
+                  onPointerDown={prepareEmailSignup}
+                  className="relative space-y-4"
                 >
+                  <SignupTrap />
                   <div className="relative group">
                     <div className="absolute inset-0 bg-gradient-to-r from-red-600/30 to-orange-600/30 rounded-xl blur-lg group-hover:blur-xl transition-all duration-300" />
                     <input

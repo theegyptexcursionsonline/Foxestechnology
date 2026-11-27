@@ -4,7 +4,8 @@ import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Image from 'next/image';
 import ExitIntentModal from '@/components/ExitIntentModal';
-import { joinPriorityList, PRIORITY_LIST_MESSAGES } from '@/lib/priority-list';
+import { joinPriorityList, prepareEmailSignup, readSignupTrap, PRIORITY_LIST_MESSAGES } from '@/lib/priority-list';
+import SignupTrap from '@/components/SignupTrap';
 import { useAdoptTypedValues, useScriptReady } from '@/lib/use-script-ready';
 import { Playfair_Display, Inter, Space_Grotesk } from 'next/font/google';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
@@ -63,7 +64,8 @@ function Waitlist({ email, setEmail, onSubmit, status, message }: { email: strin
   });
   return (
     <div className="flex w-full max-w-md flex-col items-center gap-4">
-      <form onSubmit={onSubmit} className="w-full">
+      <form onSubmit={onSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} className="relative w-full">
+        <SignupTrap />
         <div className="group relative rounded-[1.4rem] fx-hairline p-px transition focus-within:shadow-[0_0_0_3px_rgba(234,186,99,0.18)] sm:rounded-full">
           <div className="flex flex-col gap-2 rounded-[1.35rem] bg-[#120d09]/75 p-2 backdrop-blur-xl sm:flex-row sm:items-center sm:rounded-full sm:p-1.5">
             <input ref={inputRef} type="email" required placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} disabled={done || busy} className="flex-1 rounded-xl bg-transparent px-4 py-3 text-[15px] text-white placeholder-amber-100/35 outline-none sm:rounded-full sm:px-5 sm:py-2.5" />
@@ -138,7 +140,8 @@ export default function ComingSoonPage() {
     e.preventDefault();
     if (status === 'submitting' || status === 'success') return;
     setStatus('submitting');
-    const result = await joinPriorityList(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined);
+    const trap = readSignupTrap(e.currentTarget);
+    const result = await joinPriorityList(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap);
     setStatus(result === 'ok' ? 'success' : 'error');
     setMessage(result === 'ok' ? PRIORITY_LIST_MESSAGES.success : PRIORITY_LIST_MESSAGES[result]);
   };

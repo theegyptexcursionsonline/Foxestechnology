@@ -5,7 +5,8 @@ import { ArrowRight, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useRef, useState } from 'react';
 import Image from 'next/image';
-import { joinNewsletter, PRIORITY_LIST_MESSAGES } from '@/lib/priority-list';
+import { joinNewsletter, prepareEmailSignup, readSignupTrap, PRIORITY_LIST_MESSAGES } from '@/lib/priority-list';
+import SignupTrap from '@/components/SignupTrap';
 import { useAdoptTypedValues, useScriptReady } from '@/lib/use-script-ready';
 
 // --- Enhanced Logo Component ---
@@ -65,7 +66,8 @@ const NewsletterSignup = () => {
     e.preventDefault();
     if (status === 'loading') return;
     setStatus('loading');
-    const result = await joinNewsletter(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined);
+    const trap = readSignupTrap(e.currentTarget);
+    const result = await joinNewsletter(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap);
     if (result !== 'ok') {
       setStatus('error');
       setMessage(PRIORITY_LIST_MESSAGES[result]);
@@ -102,7 +104,8 @@ const NewsletterSignup = () => {
           Leave your email and we will write to you when there is news about Foxes products.
         </p>
 
-        <form onSubmit={handleSubmit} className="space-y-3">
+        <form onSubmit={handleSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} className="relative space-y-3">
+          <SignupTrap />
           <div className="relative">
             <input
               ref={inputRef}

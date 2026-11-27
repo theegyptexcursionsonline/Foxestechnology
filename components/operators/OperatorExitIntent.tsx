@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Gift, Loader2, Mail, X } from 'lucide-react';
 import type { OperatorCategory, OperatorCopy, Locale } from '@/lib/i18n/operators';
+import { prepareEmailSignup, takeSignupTicket } from '@/lib/priority-list';
 
 interface Props {
   copy: OperatorCopy['exitIntent'];
@@ -161,6 +162,7 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
     setErrorMessage(null);
 
     try {
+      const token = await takeSignupTicket();
       const res = await fetch('/api/leads/magnet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -172,6 +174,7 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
           source: sourcePathRef.current,
           utm: readUtm(),
           honeypot,
+          token,
         }),
       });
 
@@ -281,7 +284,7 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
                     </ul>
                   )}
 
-                  <form onSubmit={handleSubmit} noValidate className="mt-6">
+                  <form onSubmit={handleSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} noValidate className="mt-6">
                     <label htmlFor={inputId} className="sr-only">
                       {MESSAGES[locale].email}
                     </label>
