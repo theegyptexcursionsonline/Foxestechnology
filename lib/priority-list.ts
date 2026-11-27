@@ -7,6 +7,8 @@
  * the endpoint confirms it, so no form ever says "you're on the list" or "subscribed" for an
  * address that was not recorded.
  */
+import { showPersonCheck, solveProofOfWork, takePersonCheck, type ProofOfWork } from '@/lib/signup-proof';
+
 export type EmailSignupResult = 'ok' | 'rate_limited' | 'address_not_accepted' | 'address_undeliverable' | 'error';
 
 /** Name of the field no person sees or fills; a sign-up that arrives with it filled is refused. */
@@ -19,44 +21,71 @@ export function readSignupTrap(form: unknown): string {
   return field instanceof HTMLInputElement ? field.value : '';
 }
 
-// The endpoint refuses a sign-up that comes without a ticket from /api/leads/form-token, or with
-// one younger than two seconds or older than half an hour. Forms ask for the ticket when a visitor
-// first touches them; the wait below only ever shows for someone faster than that.
+// The endpoint refuses a sign-up that comes without a ticket from /api/leads/form-token, with
+// one younger than two seconds or older than half an hour, without the answer to the ticket's
+// puzzle, or (when the site has it on) without a passing person check. Forms ask for all of it
+// when a visitor first touches them, so it is ready by the time they send.
 const TICKET_MIN_AGE_MS = 2_300;
 const TICKET_REFRESH_MS = 20 * 60 * 1000;
 
-type Ticket = { token: string; at: number };
+type Ticket = { token: string; at: number; solution: Promise<number | null>; siteKey: string | null };
 let ticket: Promise<Ticket | null> | null = null;
 
 async function fetchTicket(): Promise<Ticket | null> {
   try {
     const res = await fetch('/api/leads/form-token', { cache: 'no-store' });
     if (!res.ok) return null;
-    const data = (await res.json().catch(() => ({}))) as { token?: unknown };
-    return typeof data.token === 'string' && data.token ? { token: data.token, at: Date.now() } : null;
+    const data = (await res.json().catch(() => ({}))) as { token?: unknown; pow?: ProofOfWork | null; turnstileSiteKey?: unknown };
+    if (typeof data.token !== 'string' || !data.token) return null;
+    return {
+      token: data.token,
+      at: Date.now(),
+      solution: data.pow ? solveProofOfWork(data.pow).catch(() => null) : Promise.resolve(null),
+      siteKey: typeof data.turnstileSiteKey === 'string' && data.turnstileSiteKey ? data.turnstileSiteKey : null,
+    };
   } catch {
     return null;
   }
 }
 
-/** Call when a visitor first touches a sign-up form, so the ticket is ready when they send. */
-export function prepareEmailSignup(): void {
-  if (typeof window === 'undefined' || ticket) return;
-  ticket = fetchTicket();
+function formOf(target: unknown): HTMLFormElement | null {
+  if (typeof HTMLFormElement === 'undefined') return null;
+  if (target instanceof HTMLFormElement) return target;
+  return typeof Element !== 'undefined' && target instanceof Element ? target.closest('form') : null;
 }
 
-/** A ticket the endpoint will accept now: fetched if missing or stale, and old enough. Used once. */
-export async function takeSignupTicket(): Promise<string | undefined> {
+/**
+ * Call when a visitor first touches a sign-up form (pass the event or the form), so the ticket,
+ * its puzzle and the person check are ready when they send.
+ */
+export function prepareEmailSignup(from?: unknown): void {
+  if (typeof window === 'undefined') return;
+  const form = formOf(from && typeof from === 'object' && 'currentTarget' in from ? (from as { currentTarget: unknown }).currentTarget : from);
+  if (!ticket) ticket = fetchTicket();
+  if (form) {
+    void ticket.then((t) => {
+      if (t?.siteKey) showPersonCheck(form, t.siteKey);
+    });
+  }
+}
+
+export type SignupProof = { token?: string; pow?: number; turnstile?: string };
+
+/** What the endpoint needs with a sign-up: a fresh ticket, old enough, its puzzle's answer, the person check. Used once. */
+export async function takeSignupTicket(from?: unknown): Promise<SignupProof> {
+  const form = formOf(from);
   let current = ticket ? await ticket : null;
   if (!current || Date.now() - current.at > TICKET_REFRESH_MS) {
     ticket = fetchTicket();
     current = await ticket;
   }
   ticket = null;
-  if (!current) return undefined;
+  if (!current) return {};
+  if (current.siteKey && form) showPersonCheck(form, current.siteKey);
+  const [solution, turnstile] = await Promise.all([current.solution, current.siteKey ? takePersonCheck(form) : Promise.resolve(null)]);
   const wait = TICKET_MIN_AGE_MS - (Date.now() - current.at);
   if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
-  return current.token;
+  return { token: current.token, pow: solution ?? undefined, turnstile: turnstile ?? undefined };
 }
 
 export const PRIORITY_LIST_CATEGORY = 'coming-soon';
@@ -66,14 +95,14 @@ export const NEWSLETTER_MAGNET = 'Footer newsletter';
 
 export async function submitEmailSignup(
   email: string,
-  { category, magnet, source, trap = '' }: { category: string; magnet: string; source?: string; trap?: string },
+  { category, magnet, source, trap = '', form }: { category: string; magnet: string; source?: string; trap?: string; form?: unknown },
 ): Promise<EmailSignupResult> {
   try {
-    const token = await takeSignupTicket();
+    const proof = await takeSignupTicket(form);
     const res = await fetch('/api/leads/magnet', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: email.trim(), category, magnet, locale: 'en', source, honeypot: trap, token }),
+      body: JSON.stringify({ email: email.trim(), category, magnet, locale: 'en', source, honeypot: trap, ...proof }),
     });
     if (res.status === 429) return 'rate_limited';
     const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
@@ -87,12 +116,12 @@ export async function submitEmailSignup(
   }
 }
 
-export function joinPriorityList(email: string, source?: string, trap?: string): Promise<EmailSignupResult> {
-  return submitEmailSignup(email, { category: PRIORITY_LIST_CATEGORY, magnet: PRIORITY_LIST_MAGNET, source, trap });
+export function joinPriorityList(email: string, source?: string, trap?: string, form?: unknown): Promise<EmailSignupResult> {
+  return submitEmailSignup(email, { category: PRIORITY_LIST_CATEGORY, magnet: PRIORITY_LIST_MAGNET, source, trap, form });
 }
 
-export function joinNewsletter(email: string, source?: string, trap?: string): Promise<EmailSignupResult> {
-  return submitEmailSignup(email, { category: NEWSLETTER_CATEGORY, magnet: NEWSLETTER_MAGNET, source, trap });
+export function joinNewsletter(email: string, source?: string, trap?: string, form?: unknown): Promise<EmailSignupResult> {
+  return submitEmailSignup(email, { category: NEWSLETTER_CATEGORY, magnet: NEWSLETTER_MAGNET, source, trap, form });
 }
 
 export const PRIORITY_LIST_MESSAGES = {

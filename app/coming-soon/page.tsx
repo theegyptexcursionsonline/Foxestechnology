@@ -140,8 +140,9 @@ export default function ComingSoonPage() {
     e.preventDefault();
     if (status === 'submitting' || status === 'success') return;
     setStatus('submitting');
-    const trap = readSignupTrap(e.currentTarget);
-    const result = await joinPriorityList(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap);
+    const form = e.currentTarget;
+    const trap = readSignupTrap(form);
+    const result = await joinPriorityList(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap, form);
     setStatus(result === 'ok' ? 'success' : 'error');
     setMessage(result === 'ok' ? PRIORITY_LIST_MESSAGES.success : PRIORITY_LIST_MESSAGES[result]);
   };

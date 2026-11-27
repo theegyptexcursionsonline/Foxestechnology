@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ComingSoonPage from '@/app/coming-soon/page';
 import Footer from '@/components/Footer';
 import SignupTrap from '@/components/SignupTrap';
+import { createHash } from 'node:crypto';
+import { solveProofOfWork } from '@/lib/signup-proof';
 import {
   PRIORITY_LIST_MESSAGES,
   SIGNUP_TRAP_FIELD,
@@ -24,9 +26,13 @@ vi.mock('next/image', () => ({
 type Reply = { ok: boolean; status: number; body?: unknown };
 
 /** Answers the ticket request with `token` and the sign-up with `signup`. */
-function fakeSite({ token = 'ticket-1' as string | null, signup = { ok: true, status: 200, body: { ok: true } } as Reply } = {}) {
+function fakeSite({
+  token = 'ticket-1' as string | null,
+  signup = { ok: true, status: 200, body: { ok: true } } as Reply,
+  extra = {} as Record<string, unknown>,
+} = {}) {
   const mock = vi.fn(async (url: string) => {
-    if (url === '/api/leads/form-token') return { ok: true, status: 200, json: async () => ({ token }) };
+    if (url === '/api/leads/form-token') return { ok: true, status: 200, json: async () => ({ token, ...extra }) };
     return { ok: signup.ok, status: signup.status, json: async () => signup.body ?? {} };
   });
   vi.stubGlobal('fetch', mock);
@@ -114,6 +120,82 @@ describe('sign-up ticket', () => {
     expect(PRIORITY_LIST_MESSAGES.address_undeliverable).toMatch(/typos/i);
   });
 });
+
+const puzzle = (answer: number, max = 5_000) => ({
+  algorithm: 'SHA-256' as const,
+  salt: 'abc.def.',
+  challenge: createHash('sha256').update(`abc.def.${answer}`).digest('hex'),
+  max,
+});
+
+describe('puzzle', () => {
+  it('is solved in the browser', async () => {
+    expect(await solveProofOfWork(puzzle(4_321))).toBe(4_321);
+    expect(await solveProofOfWork(puzzle(0))).toBe(0);
+  });
+
+  it('gives up, rather than loops for ever, on a puzzle with no answer', async () => {
+    expect(await solveProofOfWork({ ...puzzle(10, 2_000), challenge: 'f'.repeat(64) })).toBeNull();
+  });
+
+  it('is solved while the visitor types, and its answer goes with the sign-up', async () => {
+    const site = fakeSite({ extra: { pow: puzzle(1_234) } });
+    prepareEmailSignup();
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await joinPriorityList('qa@example.test')).toBe('ok');
+    expect(signupBody(site)).toMatchObject({ token: 'ticket-1', pow: 1_234 });
+  });
+});
+
+describe('person check', () => {
+  afterEach(() => {
+    delete window.turnstile;
+  });
+
+  it('is shown inside the form only when the site has it on, and its answer goes with the sign-up', async () => {
+    const render = vi.fn((_el: HTMLElement, options: Record<string, unknown>) => {
+      setTimeout(() => (options.callback as (a: string) => void)('person-answer'), 300);
+      return 'widget-1';
+    });
+    const reset = vi.fn();
+    window.turnstile = { render, reset, remove: vi.fn() };
+    const site = fakeSite({ extra: { turnstileSiteKey: 'public-key' } });
+    const { container } = renderForm();
+    const form = container.querySelector('form') as HTMLFormElement;
+
+    prepareEmailSignup({ currentTarget: form });
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(form.contains(render.mock.calls[0][0])).toBe(true);
+    expect(render.mock.calls[0][1]).toMatchObject({ sitekey: 'public-key', action: 'signup', appearance: 'interaction-only' });
+
+    expect(await joinPriorityList('qa@example.test', '/', '', form)).toBe('ok');
+    expect(signupBody(site)).toMatchObject({ turnstile: 'person-answer' });
+    expect(reset).toHaveBeenCalledWith('widget-1');
+  });
+
+  it('is not loaded when the site has it off', async () => {
+    const render = vi.fn(() => 'w');
+    window.turnstile = { render, reset: vi.fn(), remove: vi.fn() };
+    fakeSite();
+    const form = renderForm().container.querySelector('form') as HTMLFormElement;
+    prepareEmailSignup({ currentTarget: form });
+    await vi.advanceTimersByTimeAsync(3_000);
+    const sending = joinPriorityList('qa@example.test', '/', '', form);
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(await sending).toBe('ok');
+    expect(render).not.toHaveBeenCalled();
+  });
+});
+
+function renderForm() {
+  return render(
+    <form>
+      <SignupTrap />
+      <input type="email" />
+    </form>,
+  );
+}
 
 describe('trap field', () => {
   it('cannot be seen, reached by keyboard or heard by a screen reader', () => {

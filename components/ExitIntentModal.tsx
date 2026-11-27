@@ -37,10 +37,12 @@ export default function ExitIntentModal({ isOpen, onClose, onEmailSubmit }: Exit
     e.preventDefault();
     if (status === 'submitting' || status === 'success') return;
     setStatus('submitting');
+    const form = e.currentTarget;
     const result: EmailSignupResult = await joinPriorityList(
       email,
       typeof window !== 'undefined' ? window.location.pathname : undefined,
-      readSignupTrap(e.currentTarget),
+      readSignupTrap(form),
+      form,
     );
     if (result !== 'ok') {
       setStatus('error');

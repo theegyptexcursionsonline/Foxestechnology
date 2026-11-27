@@ -164,9 +164,10 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
     if (status === 'submitting') return;
     setStatus('submitting');
     setErrorMessage(null);
+    const form = e.currentTarget as HTMLFormElement;
 
     try {
-      const token = await takeSignupTicket();
+      const proof = await takeSignupTicket(form);
       const res = await fetch('/api/leads/magnet', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -178,7 +179,7 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
           source: sourcePathRef.current,
           utm: readUtm(),
           honeypot,
-          token,
+          ...proof,
         }),
       });
 
@@ -333,6 +334,8 @@ export default function OperatorExitIntent({ copy, category, locale, forceShow =
                         )}
                       </button>
                     </div>
+
+                    <div data-signup-check className="mt-3 flex justify-center empty:hidden" />
 
                     {/* Honeypot */}
                     <div aria-hidden className="absolute h-0 w-0 overflow-hidden opacity-0">

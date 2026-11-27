@@ -66,8 +66,9 @@ const NewsletterSignup = () => {
     e.preventDefault();
     if (status === 'loading') return;
     setStatus('loading');
-    const trap = readSignupTrap(e.currentTarget);
-    const result = await joinNewsletter(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap);
+    const form = e.currentTarget;
+    const trap = readSignupTrap(form);
+    const result = await joinNewsletter(email.trim(), typeof window !== 'undefined' ? window.location.pathname : undefined, trap, form);
     if (result !== 'ok') {
       setStatus('error');
       setMessage(PRIORITY_LIST_MESSAGES[result]);

@@ -7,7 +7,9 @@ import {
   toldMailboxes,
   usedTickets,
   verifyFormToken,
+  verifyProofOfWork,
 } from '@/lib/signup-guard';
+import { verifyTurnstile } from '@/lib/turnstile';
 import { describeEmailCheck, verifyEmailAddress } from '@/lib/email-verify';
 
 export const runtime = 'nodejs';
@@ -184,12 +186,16 @@ export async function POST(req: NextRequest) {
   };
 
   // The address came from a script, not from someone at one of our forms.
-  const ticket = verifyFormToken((body as Record<string, unknown>).token);
+  const raw = body as Record<string, unknown>;
+  const ticket = verifyFormToken(raw.token);
   if (!ticket.ok) return refuse(ticket.reason, 'verification_failed');
   if (ticket.enforced) {
     if (usedTickets.has(ticket.nonce)) return refuse('token_reused', 'verification_failed');
     usedTickets.add(ticket.nonce);
+    if (!verifyProofOfWork(ticket.nonce, raw.pow)) return refuse('pow_wrong', 'verification_failed');
   }
+  const person = await verifyTurnstile(raw.turnstile, ip);
+  if (!person.ok) return refuse(person.reason, 'verification_failed');
   if (looksMachineMade(result.data.email)) return refuse('machine_made_address', 'address_not_accepted');
 
   // The address must be able to receive e-mail: a real domain with a mail server, not a throwaway inbox.

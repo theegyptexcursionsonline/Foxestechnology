@@ -38,6 +38,38 @@ function sign(key: Buffer, issuedAt: string, nonce: string): string {
   return createHmac('sha256', key).update(`${issuedAt}.${nonce}`).digest('base64url');
 }
 
+/**
+ * The puzzle that comes with a ticket: find the whole number n (0 to POW_MAX) for which
+ * SHA-256(salt + n) equals `challenge`. A browser solves it in about a second while the visitor
+ * types; a script has to spend the same work on every attempt. The answer is derived from the
+ * ticket and the site's secret, so the server keeps no state to check it.
+ */
+export const POW_MAX = 150_000;
+
+export type ProofOfWork = { algorithm: 'SHA-256'; salt: string; challenge: string; max: number };
+
+function powAnswer(key: Buffer, nonce: string): number {
+  return createHmac('sha256', key).update(`pow:${nonce}`).digest().readUInt32BE(0) % (POW_MAX + 1);
+}
+
+/** The puzzle for a ticket this site issued, or null when there is no secret or the ticket is malformed. */
+export function proofOfWorkFor(token: string, env: Env = process.env): ProofOfWork | null {
+  const key = signingKey(env);
+  const parts = token.split('.');
+  if (!key || parts.length !== 3) return null;
+  const salt = `${parts[0]}.${parts[1]}.`;
+  const challenge = createHash('sha256').update(`${salt}${powAnswer(key, parts[1])}`).digest('hex');
+  return { algorithm: 'SHA-256', salt, challenge, max: POW_MAX };
+}
+
+/** Whether `solution` solves the puzzle of a ticket that has already passed `verifyFormToken`. */
+export function verifyProofOfWork(nonce: string, solution: unknown, env: Env = process.env): boolean {
+  const key = signingKey(env);
+  if (!key) return true;
+  const n = typeof solution === 'number' ? solution : typeof solution === 'string' && /^\d{1,7}$/.test(solution) ? Number(solution) : NaN;
+  return Number.isInteger(n) && n === powAnswer(key, nonce);
+}
+
 /** A new ticket, or null when the site holds no secret to sign one with. */
 export function issueFormToken(env: Env = process.env, now: number = Date.now()): string | null {
   const key = signingKey(env);

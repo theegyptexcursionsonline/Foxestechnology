@@ -6,7 +6,8 @@
 import { NextRequest } from 'next/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST } from '@/app/api/leads/magnet/route';
-import { issueFormToken, toldMailboxes, usedTickets } from '@/lib/signup-guard';
+import { createHash } from 'node:crypto';
+import { issueFormToken, proofOfWorkFor, toldMailboxes, usedTickets } from '@/lib/signup-guard';
 import { clearEmailDomainCache, emailDns } from '@/lib/email-verify';
 
 /** Name-server answers in these tests; every domain has a mail server unless a test says otherwise. */
@@ -21,9 +22,25 @@ const VALID = { email: 'qa@example.test', category: 'coming-soon', magnet: 'Prio
 /** A form ticket as the page would hold it: issued by this site a few seconds ago. */
 const ticket = (ageMs = 5_000) => issueFormToken(process.env, Date.now() - ageMs) ?? undefined;
 
+/** Solves a ticket's puzzle the way the browser does. */
+function solve(token: string | undefined): number | undefined {
+  const pow = token ? proofOfWorkFor(token) : null;
+  if (!pow) return undefined;
+  for (let n = 0; n <= pow.max; n += 1) {
+    if (createHash('sha256').update(`${pow.salt}${n}`).digest('hex') === pow.challenge) return n;
+  }
+  return undefined;
+}
+
+/** A ticket and its puzzle's answer, as a form sends them. */
+const proof = (ageMs = 5_000) => {
+  const token = ticket(ageMs);
+  return { token, pow: solve(token) };
+};
+
 /** Posts as one of our forms does, with its ticket; `raw` posts the body exactly as given. */
 function post(body: unknown, ip = freshIp(), { raw = false }: { raw?: boolean } = {}) {
-  const sent = raw || typeof body !== 'object' || body === null ? body : { token: ticket(), ...body };
+  const sent = raw || typeof body !== 'object' || body === null ? body : { ...proof(), ...body };
   return POST(
     new NextRequest('http://localhost/api/leads/magnet', {
       method: 'POST',
@@ -152,12 +169,65 @@ describe('POST /api/leads/magnet', () => {
     });
 
     it('lets one ticket carry one sign-up only', async () => {
-      const token = ticket();
-      expect((await post({ ...VALID, token }, freshIp(), { raw: true })).status).toBe(200);
-      const again = await post({ ...VALID, email: 'second@example.test', token }, freshIp(), { raw: true });
+      const once = proof();
+      expect((await post({ ...VALID, ...once }, freshIp(), { raw: true })).status).toBe(200);
+      const again = await post({ ...VALID, email: 'second@example.test', ...once }, freshIp(), { raw: true });
       expect(again.status).toBe(400);
       expect(await again.json()).toEqual({ ok: false, error: 'verification_failed' });
       expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['no answer to the puzzle', (t: string | undefined) => ({ token: t })],
+      ['a wrong answer to the puzzle', (t: string | undefined) => ({ token: t, pow: ((solve(t) ?? 0) + 1) % 150_001 })],
+      ['an answer that is not a number', (t: string | undefined) => ({ token: t, pow: '12abc' })],
+      ['the answer to a different ticket', (t: string | undefined) => ({ token: t, pow: solve(ticket()) })],
+    ])('refuses a good ticket sent with %s', async (_label, make) => {
+      const res = await post({ ...VALID, ...make(ticket()) }, freshIp(), { raw: true });
+      expect(res.status).toBe(400);
+      expect(await res.json()).toEqual({ ok: false, error: 'verification_failed' });
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    describe('with the person check switched on', () => {
+      beforeEach(() => {
+        vi.stubEnv('TURNSTILE_SITE_KEY', 'site-key');
+        vi.stubEnv('TURNSTILE_SECRET_KEY', 'secret-key');
+      });
+
+      const cloudflare = (answer: unknown) => ({ ok: true, status: 200, json: async () => answer, text: async () => '' });
+
+      it('takes a sign-up whose person check Cloudflare confirms, and sends Cloudflare only the secret, the answer and the visitor address', async () => {
+        fetchMock.mockImplementation(async (url: string) =>
+          url.includes('turnstile') ? cloudflare({ success: true, action: 'signup' }) : { ok: true, status: 200, text: async () => 'queued' },
+        );
+        const ip = freshIp();
+        expect((await post({ ...VALID, turnstile: 'person-answer' }, ip)).status).toBe(200);
+        const [url, init] = fetchMock.mock.calls[0];
+        expect(url).toBe('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+        expect(Object.fromEntries(new URLSearchParams(init.body as string))).toEqual({ secret: 'secret-key', response: 'person-answer', remoteip: ip });
+        expect(fetchMock).toHaveBeenCalledTimes(2);
+      });
+
+      it.each([
+        ['no person check at all', undefined, () => cloudflare({ success: true })],
+        ['a person check Cloudflare rejects', 'bot-answer', () => cloudflare({ success: false, 'error-codes': ['invalid-input-response'] })],
+        ['a person check made for another form', 'other-answer', () => cloudflare({ success: true, action: 'login' })],
+        ['Cloudflare answering with an error', 'answer', () => ({ ok: false, status: 500, json: async () => ({}) })],
+      ])('refuses a sign-up with %s and e-mails nobody', async (_label, answer, reply) => {
+        fetchMock.mockImplementation(async () => reply());
+        const res = await post({ ...VALID, turnstile: answer });
+        expect(res.status).toBe(400);
+        expect(await res.json()).toEqual({ ok: false, error: 'verification_failed' });
+        expect(fetchMock.mock.calls.every(([url]) => String(url).includes('turnstile'))).toBe(true);
+      });
+
+      it('refuses, rather than lets through, when Cloudflare cannot be reached', async () => {
+        fetchMock.mockRejectedValue(new Error('connect ETIMEDOUT'));
+        const res = await post({ ...VALID, turnstile: 'answer' });
+        expect(res.status).toBe(400);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+      });
     });
 
     it('refuses the dot-scattered address the inbox kept receiving, even with a good ticket', async () => {
