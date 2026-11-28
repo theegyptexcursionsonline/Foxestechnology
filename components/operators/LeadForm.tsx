@@ -6,6 +6,22 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, Check, Loader2, MessageCircle } from 'lucide-react';
 import type { OperatorCopy, OperatorCategory, Locale } from '@/lib/i18n/operators';
 import { buildWhatsappHref } from '@/lib/whatsapp';
+import { prepareEmailSignup, takeSignupTicket } from '@/lib/priority-list';
+
+/**
+ * What the form says when the person check stops a request. Kept here rather than in each page's
+ * copy so every page using the form says the same, in the page's language.
+ */
+export const PERSON_CHECK_MESSAGES: Record<Locale, { tick: string; failed: string }> = {
+  en: {
+    tick: 'Please tick “Verify you are human” above, then press the button again.',
+    failed: 'We could not confirm this request came from a person. Please reload the page and try again.',
+  },
+  ar: {
+    tick: 'يرجى إكمال التحقق من أنك إنسان في المربع أعلاه، ثم اضغط الزر مرة أخرى.',
+    failed: 'تعذّر التأكد من أن هذا الطلب أُرسل من شخص. يرجى إعادة تحميل الصفحة والمحاولة مرة أخرى.',
+  },
+};
 
 interface LeadFormProps {
   copy: OperatorCopy['leadForm'];
@@ -94,8 +110,16 @@ export default function LeadForm({
 
     setStatus('submitting');
     setErrorMessage(null);
+    const personCheck = PERSON_CHECK_MESSAGES[locale] ?? PERSON_CHECK_MESSAGES.en;
 
     try {
+      // The ticket, its puzzle's answer and Cloudflare's person check; the endpoint refuses without them.
+      const { needsPersonCheck, ...proof } = await takeSignupTicket(formRef.current);
+      if (needsPersonCheck) {
+        setStatus('error');
+        setErrorMessage(personCheck.tick);
+        return;
+      }
       const res = await fetch('/api/leads', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -109,6 +133,7 @@ export default function LeadForm({
           source: sourcePath,
           utm: readUtm(),
           honeypot,
+          ...proof,
         }),
       });
 
@@ -118,13 +143,13 @@ export default function LeadForm({
         return;
       }
 
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         setStatus('error');
-        setErrorMessage(copy.errorGeneric);
+        setErrorMessage(data?.error === 'verification_failed' ? personCheck.failed : copy.errorGeneric);
         return;
       }
 
-      const data = await res.json().catch(() => ({}));
       if (data?.ok) {
         setStatus('success');
         if (typeof window !== 'undefined' && typeof window.gtag === 'function') {
@@ -200,6 +225,8 @@ export default function LeadForm({
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onSubmit={handleSubmit}
+            onFocus={prepareEmailSignup}
+            lang={locale}
             className="space-y-5"
             noValidate
           >
@@ -306,6 +333,9 @@ export default function LeadForm({
                 onChange={(e) => setHoneypot(e.target.value)}
               />
             </div>
+
+            {/* Cloudflare's person check renders here; it is usually invisible. */}
+            <div data-signup-check className="flex justify-center empty:hidden" />
 
             {errorMessage && (
               <motion.div

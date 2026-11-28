@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { CATEGORY_PATTERN, cleanLine, cleanUtm, escapeHtml, sendLeadMail } from '@/lib/lead-delivery';
+import { checkFormProof, isProductionSite } from '@/lib/form-guard';
 
 export const runtime = 'nodejs';
 
@@ -173,6 +174,23 @@ export async function POST(req: NextRequest) {
   const result = validate(body);
   if (!result.ok) {
     return NextResponse.json({ ok: false, error: result.error }, { status: 400 });
+  }
+
+  // A person sent this from our form: ticket, puzzle and Cloudflare's person check, all checked
+  // before anything is e-mailed or forwarded. On the live site a missing key refuses too.
+  const proof = await checkFormProof(body as Record<string, unknown>, ip, { requireAll: isProductionSite() });
+  if (!proof.ok) {
+    // Why, without the visitor's name, business or number, so abuse can be read from the log.
+    console.warn(
+      '[leads] refused',
+      JSON.stringify({
+        reason: proof.reason,
+        category: result.data.category,
+        agent: (req.headers.get('user-agent') ?? '').slice(0, 120),
+        country: req.headers.get('x-country') ?? req.headers.get('x-nf-country') ?? undefined,
+      }),
+    );
+    return NextResponse.json({ ok: false, error: 'verification_failed' }, { status: 400 });
   }
 
   const [mail, backend] = await Promise.all([

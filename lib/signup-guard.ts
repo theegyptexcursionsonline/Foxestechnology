@@ -34,6 +34,11 @@ function signingKey(env: Env): Buffer | null {
   return createHash('sha256').update(`foxes-signup-form:v1:${seed}`).digest();
 }
 
+/** Whether this site holds a secret to sign form tickets with (without one, tickets are not checked). */
+export function formTicketsEnabled(env: Env = process.env): boolean {
+  return signingKey(env) !== null;
+}
+
 function sign(key: Buffer, issuedAt: string, nonce: string): string {
   return createHmac('sha256', key).update(`${issuedAt}.${nonce}`).digest('base64url');
 }

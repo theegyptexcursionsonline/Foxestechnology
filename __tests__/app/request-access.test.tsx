@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import RequestAccessPage, { generateMetadata } from '@/app/request-access/page';
 import { RequestAccessForm } from '@/app/request-access/RequestAccessForm';
 import { solutionFrom, sourceFrom } from '@/app/request-access/solutions';
+import { answerFormsWith, signupPosts } from '../helpers/signup-posts';
 
 vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element
@@ -106,7 +107,8 @@ describe('request access page', () => {
 
   it('sends one request however often it is submitted, with the solution and source it was linked with', async () => {
     let finish: (value: unknown) => void = () => undefined;
-    const fetchMock = vi.fn().mockReturnValue(new Promise((resolve) => (finish = resolve)));
+    const pending = new Promise((resolve) => (finish = resolve));
+    const fetchMock = vi.fn(answerFormsWith(() => pending));
     vi.stubGlobal('fetch', fetchMock);
 
     await renderPage({ solution: 'booking', source: 'ai-booking' });
@@ -118,8 +120,8 @@ describe('request access page', () => {
     const form = screen.getByRole('button', { name: 'Request access' }).closest('form')!;
     fireEvent.submit(form);
     fireEvent.submit(form);
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    await waitFor(() => expect(signupPosts(fetchMock)).toHaveLength(1));
+    const body = JSON.parse(signupPosts(fetchMock)[0][1].body);
     expect(body).toMatchObject({ solutions: ['booking'], source: 'ai-booking', email: 'qa@example.com', company: 'Nile Tours' });
 
     await act(async () => finish({ ok: true, json: async () => ({ success: true }) }));
@@ -137,8 +139,8 @@ describe('request access page', () => {
     fillStepTwo();
     fireEvent.click(screen.getByLabelText(/I agree to be contacted/));
     fireEvent.click(screen.getByRole('button', { name: 'Request access' }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).source).toBe('search');
+    await waitFor(() => expect(signupPosts(fetchMock)).toHaveLength(1));
+    expect(JSON.parse(signupPosts(fetchMock)[0][1].body).source).toBe('search');
   });
 
   it('keeps a refusal on the form and reads it out', async () => {

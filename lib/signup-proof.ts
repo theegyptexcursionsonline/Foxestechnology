@@ -79,9 +79,12 @@ export function showPersonCheck(form: HTMLFormElement, siteKey: string): void {
         widget.answer = answer;
         if (answer) widget.waiters.splice(0).forEach((w) => w(answer));
       };
+      // Cloudflare picks the box's language from the browser; an Arabic page asks for Arabic.
+      const pageLang = form.closest('[lang]')?.getAttribute('lang') ?? '';
       widget.id = api.render(box, {
         sitekey: siteKey,
         action: 'signup',
+        language: pageLang.toLowerCase().startsWith('ar') ? 'ar' : 'auto',
         appearance: 'interaction-only',
         callback: (answer: string) => settle(answer),
         'expired-callback': () => settle(null),

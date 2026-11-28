@@ -9,6 +9,7 @@ import { CLOSED_LOCAL_ADDRESS, OutsideNetworkBlocked, PROVIDER_SETTINGS } from '
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe('no test can reach a real provider', () => {
@@ -40,13 +41,16 @@ describe('no test can reach a real provider', () => {
   });
 
   it('the request-access endpoint, called with no fake, fails closed and sends nothing', async () => {
+    // The address check's name-server lookup is answered here, so the request reaches the CRM call.
+    const { emailDns } = await import('@/lib/email-verify');
+    vi.spyOn(emailDns, 'resolveMx').mockResolvedValue([{ exchange: 'mx.example.com', priority: 10 }]);
     const { POST } = await import('@/app/api/request-access/route');
     const { NextRequest } = await import('next/server');
     const res = await POST(
       new NextRequest('http://localhost/api/request-access', {
         method: 'POST',
         headers: { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' },
-        body: JSON.stringify({ name: 'QA Operator', email: 'qa@example.test', company: 'QA Sahara Tours', solutions: ['booking'] }),
+        body: JSON.stringify({ name: 'QA Operator', email: 'qa@example.com', company: 'QA Sahara Tours', solutions: ['booking'] }),
       }),
     );
     expect(res.status).toBe(502);

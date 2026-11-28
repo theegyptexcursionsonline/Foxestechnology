@@ -19,6 +19,7 @@ import {
   Sparkles,
   User,
 } from "lucide-react";
+import { prepareEmailSignup, takeSignupTicket } from "@/lib/priority-list";
 import { DEFAULT_BLURB, PORTAL_SIGN_IN, SOLUTIONS, SOLUTION_KEYS, signInFor, type SolutionKey } from "./solutions";
 
 // Best-effort attribution when a visitor lands from a Foxes solution without an
@@ -53,6 +54,10 @@ const STEPS = [
   { key: "business", title: "Your business" },
   { key: "needs", title: "What you need" },
 ];
+
+/** A field no person sees or fills (the form's own "website" field is a real one, so this has another name). */
+const TRAP_FIELD = "company_fax";
+const PERSON_CHECK_TICK = "Please tick \u201cVerify you are human\u201d above, then press Request access again.";
 
 const emailOk = (e: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e);
 
@@ -157,6 +162,13 @@ export function RequestAccessForm({ solution, source }: RequestAccessFormProps) 
     setError("");
     setBusy(true);
     try {
+      // The ticket, its puzzle's answer and Cloudflare's person check; the endpoint refuses without them.
+      const { needsPersonCheck, ...proof } = await takeSignupTicket(formRef.current);
+      if (needsPersonCheck) {
+        setError(PERSON_CHECK_TICK);
+        return;
+      }
+      const trap = formRef.current?.elements.namedItem(TRAP_FIELD);
       const res = await fetch("/api/request-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -177,6 +189,8 @@ export function RequestAccessForm({ solution, source }: RequestAccessFormProps) 
           // explicit ?source=/?from=, else the chosen ?solution=, else the referring platform
           // host, else the main marketing site.
           source: source || solution || referrerSource() || "foxestechnology",
+          honeypot: trap instanceof HTMLInputElement ? trap.value : "",
+          ...proof,
         }),
       });
       const d = await res.json().catch(() => ({}));
@@ -273,7 +287,7 @@ export function RequestAccessForm({ solution, source }: RequestAccessFormProps) 
                     ))}
                   </div>
 
-                  <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-4 sm:mt-6">
+                  <form ref={formRef} onSubmit={onSubmit} onFocus={prepareEmailSignup} noValidate className="mt-4 sm:mt-6">
                     {/* initial={false}: the first step is drawn as it will stay, so the server HTML shows it;
                         later steps fade (no sideways movement, which reduced-motion settings ask to avoid). */}
                     <AnimatePresence mode="wait" initial={false}>
@@ -342,6 +356,16 @@ export function RequestAccessForm({ solution, source }: RequestAccessFormProps) 
                         )}
                       </motion.div>
                     </AnimatePresence>
+
+                    {/* Cloudflare's person check renders here; it is usually invisible. It stays mounted
+                        across the steps, so a tick given on any step still counts when the visitor sends. */}
+                    <div data-signup-check className="mt-4 flex justify-center empty:hidden" />
+                    <div aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden opacity-0">
+                      <label>
+                        Fax
+                        <input type="text" name={TRAP_FIELD} tabIndex={-1} autoComplete="off" defaultValue="" />
+                      </label>
+                    </div>
 
                     {error && (
                       <p role="alert" className="mt-3 text-sm font-medium text-red-300">

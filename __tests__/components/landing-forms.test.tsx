@@ -12,7 +12,7 @@ import OperatorExitIntent from '@/components/operators/OperatorExitIntent';
 import OperatorHeader from '@/components/operators/OperatorHeader';
 import { CurrencyProvider } from '@/components/operators/CurrencyContext';
 import { getOperatorCopy, type Locale, type OperatorCategory } from '@/lib/i18n/operators';
-import { signupPosts } from '../helpers/signup-posts';
+import { answerFormsWith, signupPosts } from '../helpers/signup-posts';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -78,7 +78,7 @@ describe('enquiry form', () => {
     fireEvent.submit(container.querySelector('form')!);
 
     expect(await screen.findByText(copy.leadForm.successTitle)).toBeInTheDocument();
-    const [url, init] = fetchMock.mock.calls[0];
+    const [url, init] = signupPosts(fetchMock)[0];
     expect(url).toBe('/api/leads');
     expect(JSON.parse(init.body)).toMatchObject({
       name: 'Test Operator',
@@ -152,7 +152,7 @@ describe('enquiry form', () => {
       fireEvent.submit(host.querySelector('form')!);
     });
     expect(await within(host).findByText(copy.leadForm.successTitle)).toBeInTheDocument();
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toMatchObject({
+    expect(JSON.parse(signupPosts(fetchMock)[0][1].body)).toMatchObject({
       name: 'Early Typist',
       business: 'Example Charters',
       whatsapp: '+20 100 555 0100',
@@ -162,7 +162,8 @@ describe('enquiry form', () => {
 
   it('sends once however often the button is pressed while it is sending', async () => {
     let release: (value: unknown) => void = () => {};
-    const fetchMock = vi.fn().mockReturnValue(new Promise((resolve) => { release = resolve; }));
+    const pending = new Promise((resolve) => { release = resolve; });
+    const fetchMock = vi.fn(answerFormsWith(() => pending));
     vi.stubGlobal('fetch', fetchMock);
     const { container, copy } = renderLeadForm('en');
     fillLeadForm(copy);
@@ -170,9 +171,10 @@ describe('enquiry form', () => {
     fireEvent.submit(form);
     fireEvent.submit(form);
     fireEvent.submit(form);
+    await waitFor(() => expect(signupPosts(fetchMock)).toHaveLength(1));
     release({ ok: true, status: 200, json: async () => ({ ok: true }) });
     expect(await screen.findByText(copy.leadForm.successTitle)).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(signupPosts(fetchMock)).toHaveLength(1);
   });
 });
 
