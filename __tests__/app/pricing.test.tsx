@@ -25,6 +25,7 @@ import {
   type ProductKey,
 } from '@/lib/product-plans';
 import { SOLUTIONS as REQUEST_ACCESS_SOLUTIONS } from '@/app/request-access/solutions';
+import { searchableContent } from '@/lib/searchData';
 
 vi.mock('next/image', () => ({
   // eslint-disable-next-line @next/next/no-img-element
@@ -232,5 +233,76 @@ describe('the coming-soon screen still covers the page', () => {
     );
     expect(ar.queryByTestId('site-header')).toBeNull();
     expect(ar.getByTestId('products-and-plans')).toBeInTheDocument();
+  });
+});
+
+/**
+ * 28 Nov 2026: the site search records (lib/searchData.ts, what the search box and the hosted index
+ * are built from) promised "24/7" support, "99.98% system uptime", service level agreements,
+ * PCI-DSS and GDPR compliance, a 30-day free trial on every operator page, offices in Dubai and
+ * Riyadh, and commissions "cut in half". None is backed by a contract. The same detector as the
+ * pricing page, plus the claims only these records made.
+ */
+describe('site search records', () => {
+  /** Claims the records made that the pricing detector does not cover. */
+  const RECORD_ONLY_CLAIM =
+    /service levels?|round[- ]the[- ]clock|around the clock|compliant|\bGDPR\b|\bISO\s?\d|\bSOC\s?2\b|certified|free for \d+ days|money-back|\d+\+|in half|hundreds|zapier|offices in|Dubai|Riyadh|\bstars?\b|\brated\b|مجاني|النصف|\d+\+/i;
+  /** The pricing detector, less the bare word "reviews": collecting reviews is a feature record. */
+  const RECORD_PROMISE = new RegExp(UNBACKED_PROMISE.source.replace('|reviews', ''), 'i');
+  /** The refund record repeats the published refund policy (legal text, unchanged here). */
+  const REFUND_POLICY = 'app/refund-policy/page.tsx';
+
+  const text = (record: (typeof searchableContent)[number]) =>
+    [record.title, record.description, record.content, ...(record.tags ?? [])].join(' \n ');
+
+  it('the detectors catch what the records said before', () => {
+    for (const old of [
+      '24/7 live chat, email support, phone support',
+      '99.98% system uptime.',
+      'PCI-DSS compliant with fraud protection',
+    ]) expect(old).toMatch(RECORD_PROMISE);
+    expect('4.9/5 Rating').toMatch(RECORD_PROMISE);
+    for (const old of [
+      'service level agreements',
+      'GDPR compliant with industry-standard security',
+      'Free for 30 days, no setup fee',
+      'مجاني 30 يوم، بدون رسوم تركيب',
+      'Manage 100+ products',
+      'cut commissions in half',
+      'وخفّض العمولات إلى النصف',
+      'Offices in Cairo, Dubai, and Riyadh',
+      'hundreds more through our API and Zapier integration',
+    ]) expect(old).toMatch(RECORD_ONLY_CLAIM);
+  });
+
+  it('there are records, each with a unique id and a site address', () => {
+    expect(searchableContent.length).toBeGreaterThan(40);
+    const ids = searchableContent.map((r) => r.objectID);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const r of searchableContent) expect(r.url, r.objectID).toMatch(/^\//);
+  });
+
+  it.each(searchableContent.filter((r) => r.objectID !== 'refund-policy').map((r) => [r.objectID, r] as const))(
+    '%s makes no unbacked promise',
+    (_id, record) => {
+      expect(text(record)).not.toMatch(RECORD_PROMISE);
+      expect(text(record)).not.toMatch(RECORD_ONLY_CLAIM);
+      expect(text(record)).not.toMatch(CURRENCY_FIGURE);
+    },
+  );
+
+  it('the refund record says only what the published refund policy says', () => {
+    const record = searchableContent.find((r) => r.objectID === 'refund-policy')!;
+    const policy = readSource(REFUND_POLICY);
+    expect(record.content).toContain('30-day money-back guarantee');
+    expect(policy).toContain('30-day money-back guarantee');
+    expect(text(record)).not.toMatch(/\bSLA\b|uptime|24\s?\/\s?7|PCI|GDPR|free trial/i);
+  });
+
+  it('the support records name no hours, figures or plan tiers', () => {
+    for (const id of ['support-center', 'faq-support']) {
+      const record = searchableContent.find((r) => r.objectID === id)!;
+      expect(text(record), id).not.toMatch(/24\s?\/\s?7|uptime|%|Professional\+?|Enterprise|priority support/i);
+    }
   });
 });
