@@ -39,7 +39,8 @@ export default function ConditionalLayout({
   }
 
   // Pages that should NOT have header and footer (exact match)
-  const noLayoutPages = ['/', '/coming-soon', '/api', '/showcase', '/request-access'];
+  // /ar/pricing brings its own Arabic bar and footer.
+  const noLayoutPages = ['/', '/coming-soon', '/api', '/showcase', '/request-access', '/ar/pricing'];
 
   // Path prefixes that bring their own header/footer (operator + solution landing pages)
   const noLayoutPrefixes = [

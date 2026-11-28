@@ -160,42 +160,15 @@ export const searchableContent = [
     tags: ['pricing', 'promotions', 'discounts', 'dynamic', 'revenue management'],
   },
 
-  // Pricing
+  // Pricing: the page carries no figures (each product's mode follows the client portal, lib/product-plans.ts).
   {
     objectID: 'pricing',
-    title: 'Pricing Plans',
-    description: 'Flexible pricing for businesses of all sizes',
-    content: 'Choose from Starter, Professional, or Enterprise plans. All plans include core features with scalable options. No setup fees, cancel anytime.',
+    title: 'Products and plans',
+    description: 'How to get a plan for each Foxes product',
+    content: 'Each Foxes product is priced on its own. AI Voice Agent plans are published on its own site; for the AI Booking Engine, AI Search Agent, Attraction Network, Airport Platform and FoxesConnect, request access and our team agrees a plan with you.',
     url: '/pricing',
     category: 'pricing',
-    tags: ['pricing', 'plans', 'cost', 'subscription', 'packages'],
-  },
-  {
-    objectID: 'pricing-starter',
-    title: 'Starter Plan',
-    description: 'Perfect for small tour operators getting started',
-    content: 'Starter plan at $99/month includes online booking, up to 100 bookings/month, mobile apps, basic analytics, and email support. Ideal for new businesses.',
-    url: '/pricing',
-    category: 'pricing',
-    tags: ['starter', 'small business', 'affordable', 'basic'],
-  },
-  {
-    objectID: 'pricing-professional',
-    title: 'Professional Plan',
-    description: 'For growing tour operators with advanced needs',
-    content: 'Professional plan at $299/month includes unlimited bookings, POS hardware, AI assistant, advanced analytics, priority support, and custom branding. Most popular choice.',
-    url: '/pricing',
-    category: 'pricing',
-    tags: ['professional', 'growing', 'unlimited', 'advanced'],
-  },
-  {
-    objectID: 'pricing-enterprise',
-    title: 'Enterprise Plan',
-    description: 'Custom solutions for large tour operators',
-    content: 'Enterprise plan with custom pricing includes white-label solution, dedicated account manager, API access, custom integrations, SLA guarantees, and 24/7 support.',
-    url: '/pricing',
-    category: 'pricing',
-    tags: ['enterprise', 'custom', 'white-label', 'dedicated'],
+    tags: ['pricing', 'plans', 'cost', 'request access'],
   },
 
   // Company
