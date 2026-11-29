@@ -14,7 +14,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { render, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import PricingPage, { metadata as enMetadata } from '@/app/pricing/page';
 import ArabicPricingPage, { metadata as arMetadata } from '@/app/ar/pricing/page';
 import {
@@ -37,6 +37,12 @@ vi.mock('next/navigation', () => ({ usePathname: () => pathname.current }));
 vi.mock('@/app/ComingSoonContent', () => ({ default: () => <div data-testid="coming-soon">Coming soon</div> }));
 vi.mock('@/components/Header', () => ({ default: () => <header data-testid="site-header" /> }));
 vi.mock('@/components/Footer', () => ({ default: () => <footer data-testid="site-footer" /> }));
+
+// The pages read each product's published plan list over the network; these tests
+// never touch it. Figures from a list are covered in __tests__/lib/product-catalogues.test.tsx.
+beforeEach(() => {
+  vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('no network in tests')));
+});
 
 const ROOT = path.resolve(__dirname, '../..');
 
@@ -79,6 +85,7 @@ function portalSourcesOnDisk(): Record<string, { url: string; byRequest: boolean
 }
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
   pathname.current = '/pricing';
 });

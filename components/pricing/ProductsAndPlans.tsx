@@ -56,6 +56,8 @@ const COPY = {
   plansFrom: { en: 'From the product’s own plan list', ar: 'من قائمة باقات المنتج نفسه' },
   perMonth: { en: 'a month', ar: 'شهرياً' },
   perYear: { en: 'a year', ar: 'سنوياً' },
+  once: { en: 'one-time', ar: 'دفعة واحدة' },
+  agreed: { en: 'Agreed with you', ar: 'نتفق عليه معك' },
   opensNewTab: { en: '(opens in a new tab)', ar: '(يفتح في نافذة جديدة)' },
   legal: {
     en: [
@@ -227,9 +229,13 @@ function ProductPlanCard({
               <li key={plan.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
                 <span className="font-semibold text-slate-900" lang="en" dir="ltr">{plan.name}</span>
                 <span className="text-slate-700">
-                  {[plan.month && `${formatAmount(plan.month, locale)} ${COPY.perMonth[locale]}`, plan.year && `${formatAmount(plan.year, locale)} ${COPY.perYear[locale]}`]
+                  {[
+                    plan.month && `${formatAmount(plan.month, locale)} ${COPY.perMonth[locale]}`,
+                    plan.year && `${formatAmount(plan.year, locale)} ${COPY.perYear[locale]}`,
+                    plan.once && `${formatAmount(plan.once, locale)} ${COPY.once[locale]}`,
+                  ]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(' · ') || COPY.agreed[locale]}
                 </span>
               </li>
             ))}

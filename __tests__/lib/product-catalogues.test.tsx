@@ -52,12 +52,19 @@ describe('reading a published plan list', () => {
     expect(parseCatalogue(body)).toBeNull();
   });
 
-  it('never reads the list of a product the portal lists as by request', async () => {
+  it('reads only the lists of products the portal lists as published plans (AI Voice today)', async () => {
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
-    for (const key of Object.keys(CATALOGUE_SOURCES)) expect(pricingModeFor(key as never)).toBe('by-request');
-    expect(await loadPublishedCatalogues()).toEqual({});
-    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValue({ ok: true, json: async () => PUBLISHED });
+    const catalogues = await loadPublishedCatalogues();
+    const read = fetchMock.mock.calls.map(([url]) => String(url));
+    for (const [key, url] of Object.entries(CATALOGUE_SOURCES)) {
+      const published = pricingModeFor(key as never) === 'own-page';
+      expect(read.includes(url!), key).toBe(published);
+      expect(key in catalogues, key).toBe(published);
+    }
+    expect(read).not.toContain(CATALOGUE_SOURCES.booking);
+    expect(read).not.toContain(CATALOGUE_SOURCES.search);
   });
 });
 
@@ -75,6 +82,25 @@ describe('the pricing card', () => {
       expect(list.textContent).toContain(locale === 'en' ? 'From the product’s own plan list' : 'من قائمة باقات المنتج نفسه');
       unmount();
     }
+  });
+
+  it('shows a one-time price as one-time, and a plan with no figure as agreed, never a made-up amount', () => {
+    const list = parseCatalogue({ plans: [
+      { id: 'operator', name: 'Operator', prices: { once: { amount: 33, currency: 'USD' } } },
+      { id: 'enterprise', name: 'Enterprise', prices: {} },
+    ] })!;
+    const { container } = render(<ProductsAndPlans locale="en" catalogues={{ voice: list }} />);
+    const card = within(container.querySelector<HTMLElement>('[data-product="voice"]')!).getByTestId('catalogue-voice');
+    expect(card.textContent).toContain(`${formatAmount({ amount: 33, currency: 'USD' }, 'en')} one-time`);
+    expect(card.textContent).toContain('Enterprise');
+    expect(card.textContent).toContain('Agreed with you');
+  });
+
+  it('a list that fails to load leaves the card as it was', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
+    expect(await loadPublishedCatalogues()).toEqual({});
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, json: async () => ({}) }));
+    expect(await loadPublishedCatalogues()).toEqual({});
   });
 
   it('shows no figure on a by-request product even when a list is handed in', () => {

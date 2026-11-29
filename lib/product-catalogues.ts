@@ -12,7 +12,8 @@
  * any doubt (timeout, error, odd shape, odd currency): the card then shows its
  * usual "see plans" link and nothing invented. Shape, shared by every product
  * (AI Booking's `GET /api/v1/public/plans` is the reference):
- *   { plans: [{ id, name, prices: { month?: { amount, currency }, year?: { amount, currency } } }] }
+ *   { plans: [{ id, name, prices: { month?, year?, once?: { amount, currency } } }] }
+ * A plan with no price is shown as agreed with the business, never with a made-up figure.
  * optionally wrapped as { success: true, data: { plans } }.
  */
 import { pricingModeFor, type ProductKey } from '@/lib/product-plans';
@@ -20,10 +21,13 @@ import { pricingModeFor, type ProductKey } from '@/lib/product-plans';
 /** Public plan lists. A product with no entry publishes none yet. */
 export const CATALOGUE_SOURCES: Readonly<Partial<Record<ProductKey, string>>> = Object.freeze({
   booking: 'https://foxes-api-production.up.railway.app/api/v1/public/plans',
+  voice: 'https://voice.foxestechnology.com/api/public/plans',
+  search: 'https://search.foxestechnology.com/api/public/plans',
 });
 
 export type PlanPrice = { amount: number; currency: string };
-export type CataloguePlan = { id: string; name: string; month?: PlanPrice; year?: PlanPrice };
+/** A plan with no price at all is sold by agreement (the product published no figure). */
+export type CataloguePlan = { id: string; name: string; month?: PlanPrice; year?: PlanPrice; once?: PlanPrice };
 export type Catalogues = Partial<Record<ProductKey, CataloguePlan[]>>;
 
 const MAX_PLANS = 6;
@@ -51,11 +55,12 @@ export function parseCatalogue(body: unknown): CataloguePlan[] | null {
     const { id, name, prices } = raw as { id?: unknown; name?: unknown; prices?: unknown };
     if (typeof id !== 'string' || !/^[a-z0-9_-]{1,40}$/i.test(id)) return null;
     if (typeof name !== 'string' || !name.trim() || name.length > 40) return null;
-    const p = prices && typeof prices === 'object' ? (prices as { month?: unknown; year?: unknown }) : {};
+    const p = prices && typeof prices === 'object' ? (prices as { month?: unknown; year?: unknown; once?: unknown }) : {};
     const month = price(p.month);
     const year = price(p.year);
-    if (month === null || year === null) return null;
-    out.push({ id, name: name.trim(), ...(month ? { month } : {}), ...(year ? { year } : {}) });
+    const once = price(p.once);
+    if (month === null || year === null || once === null) return null;
+    out.push({ id, name: name.trim(), ...(month ? { month } : {}), ...(year ? { year } : {}), ...(once ? { once } : {}) });
   }
   return out;
 }
