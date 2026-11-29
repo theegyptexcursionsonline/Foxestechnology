@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, MessageSquareText, ExternalLink } 
 import type { Locale } from '@/lib/i18n/operators';
 import { REQUEST_ACCESS_LABEL } from '@/lib/contact';
 import { PRODUCT_CARDS, pricingActionFor, type ProductCard } from '@/lib/product-plans';
+import { formatAmount, type CataloguePlan, type Catalogues } from '@/lib/product-catalogues';
 
 const COPY = {
   eyebrow: { en: 'Products and plans', ar: 'المنتجات والباقات' },
@@ -52,6 +53,9 @@ const COPY = {
     ar: 'أخبرنا كيف تبيع اليوم وسنرشدك إلى المنتج المناسب.',
   },
   contact: { en: 'Contact us', ar: 'تواصل معنا' },
+  plansFrom: { en: 'From the product’s own plan list', ar: 'من قائمة باقات المنتج نفسه' },
+  perMonth: { en: 'a month', ar: 'شهرياً' },
+  perYear: { en: 'a year', ar: 'سنوياً' },
   opensNewTab: { en: '(opens in a new tab)', ar: '(يفتح في نافذة جديدة)' },
   legal: {
     en: [
@@ -68,7 +72,7 @@ const COPY = {
   copyright: { en: '© 2026 Foxes Technology', ar: '© 2026 Foxes Technology' },
 } as const;
 
-export default function ProductsAndPlans({ locale }: { locale: Locale }) {
+export default function ProductsAndPlans({ locale, catalogues = {} }: { locale: Locale; catalogues?: Catalogues }) {
   const isAr = locale === 'ar';
   const Forward = isAr ? ArrowLeft : ArrowRight;
 
@@ -125,7 +129,7 @@ export default function ProductsAndPlans({ locale }: { locale: Locale }) {
       <section className="bg-slate-50 py-8 sm:py-14" aria-label={COPY.eyebrow[locale]}>
         <ul className="mx-auto grid max-w-6xl gap-4 px-4 sm:grid-cols-2 sm:gap-6 sm:px-6 lg:grid-cols-3">
           {PRODUCT_CARDS.map((card) => (
-            <ProductPlanCard key={card.key} card={card} locale={locale} Forward={Forward} />
+            <ProductPlanCard plans={catalogues[card.key]} key={card.key} card={card} locale={locale} Forward={Forward} />
           ))}
         </ul>
       </section>
@@ -186,10 +190,13 @@ function ProductPlanCard({
   card,
   locale,
   Forward,
+  plans,
 }: {
   card: ProductCard;
   locale: Locale;
   Forward: typeof ArrowRight;
+  /** Read from the product's own published list; absent unless the portal lists published plans. */
+  plans?: CataloguePlan[];
 }) {
   const action = pricingActionFor(card.key, locale);
   const byRequest = action.mode === 'by-request';
@@ -213,6 +220,23 @@ function ProductPlanCard({
         </span>
       </div>
       <p className="mt-2 text-slate-600">{card.blurb[locale]}</p>
+      {plans && plans.length > 0 && !byRequest && (
+        <div className="mt-4 border-t border-slate-100 pt-4" data-testid={`catalogue-${card.key}`}>
+          <ul className="space-y-1.5">
+            {plans.map((plan) => (
+              <li key={plan.id} className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+                <span className="font-semibold text-slate-900" lang="en" dir="ltr">{plan.name}</span>
+                <span className="text-slate-700">
+                  {[plan.month && `${formatAmount(plan.month, locale)} ${COPY.perMonth[locale]}`, plan.year && `${formatAmount(plan.year, locale)} ${COPY.perYear[locale]}`]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-xs text-slate-500">{COPY.plansFrom[locale]}</p>
+        </div>
+      )}
       <p className="mt-4 border-t border-slate-100 pt-4 text-sm text-slate-700">{action.note}</p>
       <div className="mt-auto flex flex-col gap-3 pt-5">
         {action.external ? (

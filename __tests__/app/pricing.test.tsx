@@ -46,6 +46,7 @@ const PAGE_SOURCES = [
   'app/ar/pricing/page.tsx',
   'components/pricing/ProductsAndPlans.tsx',
   'lib/product-plans.ts',
+  'lib/product-catalogues.ts',
 ];
 
 /** A figure with a currency: $99, 99 USD, US$ 1,430, EGP 500, 199/month, or an Arabic currency word. (`${` is a template literal, not a price.) */
@@ -130,10 +131,10 @@ describe('mode per product matches the client portal', () => {
 
 for (const locale of ['en', 'ar'] as const) {
   describe(`${locale === 'en' ? '/pricing' : '/ar/pricing'} renders one truthful card per product`, () => {
-    const renderPage = () => render(locale === 'en' ? <PricingPage /> : <ArabicPricingPage />);
+    const renderPage = async () => render(locale === 'en' ? await PricingPage() : await ArabicPricingPage());
 
-    it('one card per product, each with the portal’s mode and the matching action', () => {
-      const { container } = renderPage();
+    it('one card per product, each with the portal’s mode and the matching action', async () => {
+      const { container } = await renderPage();
       const cards = Array.from(container.querySelectorAll<HTMLElement>('[data-product]'));
       expect(cards.map((c) => c.dataset.product)).toEqual(PRODUCT_CARDS.map((c) => c.key));
 
@@ -158,15 +159,15 @@ for (const locale of ['en', 'ar'] as const) {
       }
     });
 
-    it('carries no currency figure and no unbacked promise', () => {
-      const { container } = renderPage();
+    it('carries no currency figure and no unbacked promise', async () => {
+      const { container } = await renderPage();
       const text = container.textContent ?? '';
       expect(text).not.toMatch(CURRENCY_FIGURE);
       expect(text).not.toMatch(UNBACKED_PROMISE);
     });
 
-    it('links to the other language', () => {
-      renderPage();
+    it('links to the other language', async () => {
+      await renderPage();
       const other = screen.getByRole('link', { name: locale === 'en' ? 'العربية' : 'English' });
       expect(other.getAttribute('href')).toBe(locale === 'en' ? '/ar/pricing' : '/pricing');
     });
@@ -204,7 +205,7 @@ describe('the coming-soon screen still covers the page', () => {
     const { default: ConditionalLayout } = await import('@/components/ConditionalLayout');
     render(
       <ConditionalLayout>
-        <PricingPage />
+        {await PricingPage()}
       </ConditionalLayout>,
     );
     expect(screen.getByTestId('coming-soon')).toBeInTheDocument();
@@ -218,7 +219,7 @@ describe('the coming-soon screen still covers the page', () => {
     pathname.current = '/pricing';
     const en = render(
       <ConditionalLayout>
-        <PricingPage />
+        {await PricingPage()}
       </ConditionalLayout>,
     );
     expect(en.getByTestId('site-header')).toBeInTheDocument();
@@ -228,7 +229,7 @@ describe('the coming-soon screen still covers the page', () => {
     pathname.current = '/ar/pricing';
     const ar = render(
       <ConditionalLayout>
-        <ArabicPricingPage />
+        {await ArabicPricingPage()}
       </ConditionalLayout>,
     );
     expect(ar.queryByTestId('site-header')).toBeNull();

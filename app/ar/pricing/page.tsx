@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
 import ProductsAndPlans from '@/components/pricing/ProductsAndPlans';
 import RTLProvider from '@/components/operators/RTLProvider';
+import { loadPublishedCatalogues } from '@/lib/product-catalogues';
+
+// Plan figures are read from each product's own list (lib/product-catalogues), at most hourly.
+export const revalidate = 3600;
 
 const SITE_URL = 'https://foxestechnology.com';
 
@@ -14,10 +18,11 @@ export const metadata: Metadata = {
   openGraph: { locale: 'ar_EG' },
 };
 
-export default function ArabicPricingPage() {
+export default async function ArabicPricingPage() {
+  const catalogues = await loadPublishedCatalogues();
   return (
     <RTLProvider>
-      <ProductsAndPlans locale="ar" />
+      <ProductsAndPlans locale="ar" catalogues={catalogues} />
     </RTLProvider>
   );
 }
