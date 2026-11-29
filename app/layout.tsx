@@ -40,11 +40,14 @@ export const metadata: Metadata = {
   },
 };
 
+// Fonts (29 Nov 2026): every page used to preload 21 font files, Arabic ones on
+// English pages too. Inter and Manrope are variable fonts, so one file each covers
+// every weight and only those two are preloaded. Poppins and the Arabic fonts load
+// when a page uses them (their @font-face rules stay), never ahead of time.
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
   display: 'swap',
-  weight: ['300', '400', '500', '600', '700', '800'],
 });
 
 const poppins = Poppins({
@@ -52,6 +55,7 @@ const poppins = Poppins({
   variable: '--font-poppins',
   display: 'swap',
   weight: ['400', '500', '600', '700', '800', '900'],
+  preload: false,
 });
 
 const tajawal = Tajawal({
@@ -59,13 +63,13 @@ const tajawal = Tajawal({
   variable: '--font-tajawal',
   display: 'swap',
   weight: ['300', '400', '500', '700', '800', '900'],
+  preload: false,
 });
 
 const manrope = Manrope({
   subsets: ['latin'],
   variable: '--font-manrope',
   display: 'swap',
-  weight: ['400', '500', '600', '700', '800'],
 });
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -73,6 +77,7 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   variable: '--font-plex-arabic',
   display: 'swap',
   weight: ['300', '400', '500', '600', '700'],
+  preload: false,
 });
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
