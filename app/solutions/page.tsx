@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -18,7 +17,6 @@ import {
     Shield,
     Award
 } from 'lucide-react';
-import ComingSoonModal from '@/components/ComingSoonModal';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 
@@ -73,8 +71,8 @@ const solutions = [
         link: "/solutions/kiosk",
         stats: [
             { value: "24/7", label: "Sales" },
-            { value: "-60%", label: "Labor cost" },
-            { value: "+40%", label: "Throughput" }
+            { value: "Self-service", label: "Checkout" },
+            { value: "Indoor · Outdoor", label: "Placement" }
         ],
         features: [
             "Fully automated selling",
@@ -87,14 +85,14 @@ const solutions = [
         title: "AI Assistant",
         icon: Bot,
         tagline: "Automate customer service",
-        description: "FoxesBOT provides instant answers, personalized recommendations, and 24/7 support powered by advanced AI.",
+        description: "FoxesBOT answers questions, recommends trips and takes bookings on your site at any hour.",
         image: "/images/3.png",
         color: "from-orange-500 to-red-600",
         link: "/solutions/ai",
         stats: [
-            { value: "24/7", label: "Support" },
-            { value: "-80%", label: "Response time" },
-            { value: "10+", label: "Languages" }
+            { value: "24/7", label: "Answers" },
+            { value: "Instant", label: "Replies" },
+            { value: "EN · AR", label: "Languages" }
         ],
         features: [
             "Automated customer support",
@@ -113,7 +111,7 @@ const solutions = [
         link: "/solutions/analytics",
         stats: [
             { value: "Real-time", label: "Data" },
-            { value: "50+", label: "Metrics" },
+            { value: "Live", label: "Sales and capacity" },
             { value: "Custom", label: "Reports" }
         ],
         features: [
@@ -128,18 +126,18 @@ const solutions = [
 const platformBenefits = [
     {
         icon: Zap,
-        title: "Lightning Fast",
-        description: "Built for performance with 99.9% uptime SLA"
+        title: "Built for Speed",
+        description: "Hosted on managed cloud infrastructure, tuned for mobile connections"
     },
     {
         icon: Shield,
-        title: "Bank-Level Security",
-        description: "PCI-DSS compliant with end-to-end encryption"
+        title: "Secure by Default",
+        description: "Encrypted connections, with card payments through Stripe"
     },
     {
         icon: Users,
-        title: "Expert Support",
-        description: "24/7 dedicated support team ready to help"
+        title: "Support in Two Languages",
+        description: "Help by email and the help centre, in English and Arabic"
     },
     {
         icon: Globe,
@@ -149,11 +147,8 @@ const platformBenefits = [
 ];
 
 export default function SolutionsPage() {
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
     return (
         <main className="min-h-screen bg-white">
-            <ComingSoonModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
             {/* Hero Section */}
             <section className="relative overflow-hidden bg-slate-950 py-20 sm:py-28">
                 {/* Background Image with Overlay */}
@@ -226,9 +221,10 @@ export default function SolutionsPage() {
                             className="mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-8 sm:grid-cols-4"
                         >
                             {[
-                                { value: '500+', label: 'Operators' },
-                                { value: '1M+', label: 'Bookings' },
-                                { value: '99.9%', label: 'Uptime' },
+                                { value: '0%', label: 'Commission on your own bookings' },
+                                { value: '24/7', label: 'Bookings on your own site' },
+                                { value: 'EN · AR', label: 'Storefront languages' },
+                                { value: 'QR', label: 'Tickets at the gate' },
                             ].map((stat, index) => (
                                 <div
                                     key={index}
@@ -421,15 +417,16 @@ export default function SolutionsPage() {
                             </p>
 
                             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
-                                <motion.button
-                                    onClick={() => setIsModalOpen(true)}
-                                    whileHover={{ scale: 1.05 }}
-                                    whileTap={{ scale: 0.98 }}
-                                    className={`group inline-flex w-full items-center justify-center gap-2 rounded-full ${BRAND_COLOR_PRIMARY} px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-red-700 sm:w-auto`}
-                                >
-                                    <span>Start Free Trial</span>
-                                    <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                                </motion.button>
+                                <Link href="/request-access?source=foxestechnology">
+                                    <motion.button
+                                        whileHover={{ scale: 1.05 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className={`group inline-flex w-full items-center justify-center gap-2 rounded-full ${BRAND_COLOR_PRIMARY} px-8 py-4 text-base font-bold text-white shadow-lg transition-all hover:bg-red-700 sm:w-auto`}
+                                    >
+                                        <span>Request access</span>
+                                        <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                                    </motion.button>
+                                </Link>
                                 <Link href="/contact">
                                     <motion.button
                                         whileHover={{ scale: 1.05 }}
@@ -442,7 +439,7 @@ export default function SolutionsPage() {
                             </div>
 
                             <p className="mt-8 text-sm text-gray-400">
-                                No credit card required • 14-day free trial • Cancel anytime
+                                Access is by invitation • We read every request and reply
                             </p>
                         </div>
                     </motion.div>

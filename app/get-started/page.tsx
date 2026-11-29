@@ -431,8 +431,8 @@ function ReadyCTA() {
                             Ready to Own Your System?
                         </h2>
                         <p className="mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-gray-300">
-                            Join 500+ tour operators who have digitized their operations with our complete
-                            booking and POS software solution. Own your system, control your data.
+                            Digitize your operation with a booking and POS system you own. Your storefront,
+                            your customer records, your data.
                         </p>
                         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                             <Link href="/contact">

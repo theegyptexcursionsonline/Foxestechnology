@@ -179,7 +179,7 @@ function DocCategories() {
             title: 'Security',
             description: 'Best practices for secure implementations',
             color: 'from-red-500 to-red-600',
-            topics: ['API Security', 'PCI Compliance', 'Data Protection', 'GDPR'],
+            topics: ['API Security', 'Payment Provider Handoff', 'Data Protection', 'Access Control'],
         },
         {
             icon: FileText,

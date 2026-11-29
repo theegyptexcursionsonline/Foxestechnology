@@ -23,8 +23,7 @@ import {
     Layers,
     Infinity,
     Rocket,
-    Target,
-    HeartHandshake
+    Target
 } from 'lucide-react';
 
 export default function FeaturesClient() {
@@ -36,7 +35,6 @@ export default function FeaturesClient() {
             <PremiumFeatureCategories />
             <VisualComparisonSection />
             <IntegrationsGallery />
-            <TestimonialsSection />
             <CTASection />
         </main>
     );
@@ -86,10 +84,10 @@ function HeroSection() {
                     className="flex flex-wrap gap-6 justify-center"
                 >
                     <Link
-                        href="/get-started"
+                        href="/request-access?source=foxestechnology"
                         className="inline-flex items-center gap-3 rounded-full bg-gradient-to-r from-red-600 to-orange-600 px-10 py-4 text-lg font-bold text-white shadow-2xl hover:shadow-red-500/50 transition-all hover:scale-105"
                     >
-                        Start Free Trial
+                        Request access
                         <ArrowRight className="h-5 w-5" />
                     </Link>
                     <Link
@@ -104,19 +102,20 @@ function HeroSection() {
     );
 }
 
-// Trusted By Section
+// What the platform gives an operator
 function TrustedBySection() {
     const stats = [
-        { icon: Users, number: '500+', label: 'Tour Operators', color: 'from-blue-500 to-cyan-500' },
-        { icon: Globe, number: '50+', label: 'Countries', color: 'from-green-500 to-emerald-500' },
-        { icon: Star, number: '4.9/5', label: 'Customer Rating', color: 'from-yellow-500 to-orange-500' },
+        { icon: CreditCard, number: '0%', label: 'Commission on your own bookings', color: 'from-blue-500 to-cyan-500' },
+        { icon: Clock, number: '24/7', label: 'Bookings taken on your own site', color: 'from-green-500 to-emerald-500' },
+        { icon: Globe, number: 'EN · AR', label: 'Storefront languages', color: 'from-yellow-500 to-orange-500' },
+        { icon: QrCode, number: 'QR', label: 'Tickets scanned at the gate', color: 'from-indigo-500 to-purple-500' },
     ];
 
     return (
         <section className="py-24 bg-white">
             <div className="max-w-7xl mx-auto px-6 lg:px-8">
                 <div className="text-center mb-16">
-                    <h2 className="text-4xl font-black text-gray-900 mb-4">Trusted by Industry Leaders</h2>
+                    <h2 className="text-4xl font-black text-gray-900 mb-4">Built for Tour Operators</h2>
                     <p className="text-xl text-gray-600">Everything you need to run and grow your tour business</p>
                 </div>
 
@@ -167,7 +166,7 @@ function InteractiveFeaturesShowcase() {
                 'Global Payment Methods',
                 'Instant Refunds',
                 'Dynamic Pricing',
-                'PCI Compliant'
+                'Card payments via Stripe'
             ]
         },
         {
@@ -252,7 +251,7 @@ function InteractiveFeaturesShowcase() {
 function PremiumFeatureCategories() {
     const allFeatures = [
         { icon: Globe, title: 'Multi-Currency', category: 'Global', color: 'from-blue-500 to-cyan-500' },
-        { icon: Shield, title: 'Bank-Level Security', category: 'Security', color: 'from-green-500 to-emerald-500' },
+        { icon: Shield, title: 'Encrypted Connections', category: 'Security', color: 'from-green-500 to-emerald-500' },
         { icon: Smartphone, title: 'Mobile Apps', category: 'Technology', color: 'from-purple-500 to-pink-500' },
         { icon: Users, title: 'Team Management', category: 'Operations', color: 'from-pink-500 to-rose-500' },
         { icon: MessageSquare, title: 'Live Chat', category: 'Support', color: 'from-cyan-500 to-blue-500' },
@@ -422,66 +421,6 @@ function IntegrationsGallery() {
     );
 }
 
-// Testimonials Section
-function TestimonialsSection() {
-    const testimonials = [
-        {
-            quote: "Foxes Technology transformed our business overnight. Our bookings increased by 200% in the first month.",
-            author: "Sarah Johnson",
-            role: "CEO, Desert Safari Tours",
-            rating: 5
-        },
-        {
-            quote: "The AI assistant handles 80% of our customer inquiries. It's like having a 24/7 support team.",
-            author: "Mohamed Ahmed",
-            role: "Operations Manager, Nile Cruises",
-            rating: 5
-        },
-        {
-            quote: "Best investment we've made. The analytics alone saved us thousands in optimizing our pricing.",
-            author: "Lisa Chen",
-            role: "Founder, Red Sea Adventures",
-            rating: 5
-        }
-    ];
-
-    return (
-        <section className="py-32 bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
-            <div className="max-w-7xl mx-auto px-6 lg:px-8">
-                <div className="text-center mb-20">
-                    <HeartHandshake className="w-16 h-16 mx-auto mb-6 text-red-400" />
-                    <h2 className="text-5xl font-black text-white mb-6">Loved by Operators</h2>
-                    <p className="text-xl text-gray-400">See what our customers say</p>
-                </div>
-
-                <div className="grid md:grid-cols-3 gap-8">
-                    {testimonials.map((testimonial, index) => (
-                        <motion.div
-                            key={index}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true }}
-                            transition={{ delay: index * 0.2 }}
-                            className="bg-white/5 backdrop-blur-xl rounded-3xl p-8 border border-white/10"
-                        >
-                            <div className="flex gap-1 mb-6">
-                                {[...Array(testimonial.rating)].map((_, i) => (
-                                    <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                                ))}
-                            </div>
-                            <p className="text-white text-lg mb-6">&quot;{testimonial.quote}&quot;</p>
-                            <div>
-                                <div className="font-bold text-white">{testimonial.author}</div>
-                                <div className="text-sm text-gray-400">{testimonial.role}</div>
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
-            </div>
-        </section>
-    );
-}
-
 // CTA Section
 function CTASection() {
     return (
@@ -493,16 +432,16 @@ function CTASection() {
                     Ready to Transform Your Business?
                 </h2>
                 <p className="text-xl text-white/90 mb-12 max-w-3xl mx-auto">
-                    Join 500+ tour operators who have scaled their business with Foxes Technology.
-                    Start your free trial today - no credit card required.
+                    Access to Foxes Technology is by invitation while we onboard operators one at a time.
+                    Tell us about your business and we will reply.
                 </p>
 
                 <div className="flex flex-wrap gap-6 justify-center mb-12">
                     <Link
-                        href="/get-started"
+                        href="/request-access?source=foxestechnology"
                         className="inline-flex items-center gap-3 rounded-full bg-white px-12 py-6 text-lg font-bold text-red-600 shadow-2xl hover:shadow-white/50 hover:scale-105 transition-all"
                     >
-                        Start Free Trial
+                        Request access
                         <ArrowRight className="h-5 w-5" />
                     </Link>
                     <Link
@@ -516,15 +455,15 @@ function CTASection() {
                 <div className="flex flex-wrap items-center justify-center gap-8 text-white/90">
                     <div className="flex items-center gap-2">
                         <CheckCircle className="w-5 h-5" />
-                        <span>Free 30-day trial</span>
+                        <span>Your own storefront and domain</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <CheckCircle className="w-5 h-5" />
-                        <span>No credit card required</span>
+                        <span>English and Arabic</span>
                     </div>
                     <div className="flex items-center gap-2">
                         <CheckCircle className="w-5 h-5" />
-                        <span>Cancel anytime</span>
+                        <span>0% commission on your own bookings</span>
                     </div>
                 </div>
             </div>

@@ -54,14 +54,14 @@ function SupportHero() {
                         style={{ textShadow: '0 4px 20px rgba(0, 0, 0, 0.5)' }}>
                         We&apos;re Here to Help
                         <span className="block bg-gradient-to-r from-red-500 via-red-400 to-orange-500 bg-clip-text text-transparent">
-                            24/7 Support
+                            In English and Arabic
                         </span>
                     </h1>
 
                     <p className="mx-auto mt-6 max-w-3xl text-lg leading-relaxed text-gray-300 lg:text-xl"
                        style={{ textShadow: '0 2px 10px rgba(0, 0, 0, 0.5)' }}>
-                        Get expert help from our dedicated support team. Whether you need technical assistance,
-                        have questions about features, or need guidance, we&apos;re available around the clock.
+                        Get help from the team that built the platform. Whether you need technical assistance,
+                        have questions about features, or need guidance, write to us and we will reply.
                     </p>
 
                     <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
@@ -97,14 +97,14 @@ function ContactOptions() {
             icon: MessageCircle,
             title: 'Live Chat',
             description: 'Chat with our support team in real-time',
-            availability: 'Available 24/7',
+            availability: 'From your dashboard',
             color: 'from-blue-500 to-blue-600',
             action: 'Start Chat',
         },
         {
             icon: Mail,
             title: 'Email Support',
-            description: 'Send us an email and get a response within 2 hours',
+            description: 'Send us an email and we will reply by email',
             availability: 'support@foxestechnology.com',
             color: 'from-green-500 to-green-600',
             action: 'Send Email',
@@ -199,11 +199,11 @@ function FAQSection() {
         },
         {
             question: 'What kind of support do you provide?',
-            answer: 'We offer 24/7 support via live chat, email, and phone. All packages include technical support, with Professional and Enterprise packages receiving priority support and dedicated account managers.',
+            answer: 'Support comes by email and through the help centre, in English and Arabic. Every package includes technical support, and the terms for each package are agreed with it.',
         },
         {
             question: 'How secure is my data?',
-            answer: 'We use bank-level encryption (SSL/TLS), are PCI DSS compliant. You can choose on-premise installation for complete data control, or our secure cloud hosting with redundant backups.',
+            answer: 'Connections are encrypted (SSL/TLS) and card payments run through Stripe, so card details never sit on our servers. You can choose on-premise installation for complete data control, or our managed cloud hosting with backups.',
         },
     ];
 
@@ -344,19 +344,9 @@ function StatusSection() {
                                 System Status
                             </h2>
                             <p className="mt-4 text-lg leading-relaxed text-slate-700">
-                                All services are running smoothly. Check our status page for real-time updates
-                                on API performance, uptime, and scheduled maintenance.
+                                All services are running normally. We post interruptions and scheduled
+                                maintenance here, and email the operators a service affects.
                             </p>
-                            <div className="mt-8 space-y-3">
-                                <div className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm">
-                                    <span className="font-semibold text-slate-900">API Response Time</span>
-                                    <span className="text-green-600 font-bold">42ms</span>
-                                </div>
-                                <div className="flex items-center justify-between rounded-xl bg-white p-4 shadow-sm">
-                                    <span className="font-semibold text-slate-900">Uptime (30 days)</span>
-                                    <span className="text-green-600 font-bold">99.98%</span>
-                                </div>
-                            </div>
                         </div>
                         <div className="flex justify-center">
                             <div className="flex h-48 w-48 items-center justify-center rounded-3xl bg-green-100 shadow-2xl lg:h-64 lg:w-64">

@@ -81,9 +81,9 @@ function ContactHero() {
                     {/* Quick Stats */}
                     <div className="flex flex-wrap items-center justify-center gap-8 pt-6">
                         {[
-                            { icon: Clock, label: '24h Response Time', value: 'Guaranteed' },
-                            { icon: Users, label: 'Expert Team', value: '50+ Specialists' },
-                            { icon: CheckCircle, label: 'Customer Satisfaction', value: '98%' },
+                            { icon: Clock, label: 'Every Request Read', value: 'By a person' },
+                            { icon: Users, label: 'Built and Run in Egypt', value: 'Cairo' },
+                            { icon: CheckCircle, label: 'Languages', value: 'English · Arabic' },
                         ].map((stat, index) => (
                             <motion.div
                                 key={index}
@@ -459,7 +459,7 @@ function FAQSection() {
         },
         {
             question: 'What support is available for Egyptian tourism businesses?',
-            answer: 'We offer 24/7 email support in Arabic and English, live chat during Cairo business hours (9AM-6PM EET), and dedicated account managers for Egyptian enterprise tour operators.'
+            answer: 'Support is in Arabic and English, by email and through the help centre. Larger operators get a named contact on the team, agreed when the package is agreed.'
         },
     ];
 

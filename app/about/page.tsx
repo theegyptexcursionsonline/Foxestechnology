@@ -111,9 +111,10 @@ function AboutHero() {
 // 2. Stats Section
 function StatsSection() {
     const stats = [
-        { value: '500+', label: 'Active Operators', icon: Users },
-        { value: '1M+', label: 'Bookings Managed', icon: CheckCircle },
-        { value: '15+', label: 'Years Experience', icon: Award },
+        { value: '0%', label: 'Commission on your own bookings', icon: CheckCircle },
+        { value: '24/7', label: 'Bookings on your own site', icon: Zap },
+        { value: 'EN · AR', label: 'Storefront languages', icon: Globe },
+        { value: 'Cairo', label: 'Built and run from Egypt', icon: Users },
     ];
 
     return (
@@ -288,10 +289,10 @@ function ValuesSection() {
 const timelineEvents = [
     { year: "2009", title: "The Vision Begins", description: "Founded with 15+ years of tourism expertise, recognizing Egypt's need for digital transformation in travel operations." },
     { year: "2015", title: "Digital Revolution Starts", description: "Launched our first booking platform, bringing Egyptian tour operators online and into the digital age." },
-    { year: "2020", title: "Transformation Accelerates", description: "Reached 100+ operators digitized. Expanded beyond bookings to payments, analytics, and business intelligence." },
+    { year: "2020", title: "Transformation Accelerates", description: "Expanded beyond bookings to payments, analytics, and business intelligence as more operators came online." },
     { year: "2022", title: "Complete Ecosystem", description: "Unveiled our all-in-one platform: POS hardware, self-service kiosks, AI-powered tools, and comprehensive business management." },
     { year: "2023", title: "National Recognition", description: "Became official technology partner of Egypt's Ministry of Tourism and Antiquities, leading nationwide digitization efforts." },
-    { year: "Today", title: "Egypt's Digital Leader", description: "Powering 500+ operators across Egypt and the GCC, processing 1M+ bookings annually, and driving industry-wide transformation." },
+    { year: "Today", title: "Egypt's Digital Leader", description: "Serving operators across Egypt and the GCC, from a single boat to a multi-brand network, and still building." },
 ];
 
 function Timeline() {

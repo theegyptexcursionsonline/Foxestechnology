@@ -70,11 +70,11 @@ const PROJECTS: Project[] = [
     tech: ['Next.js', 'MongoDB', 'Stripe Connect', 'Cloudinary'],
     features: ['Booking Calendar', 'Product Catalog', 'Stripe Payments', 'Team Management', 'Analytics Dashboard', 'Embeddable Widget'],
     stats: [
-      { value: '500+', label: 'Operators' },
-      { value: '99.9%', label: 'Uptime' },
+      { value: '0%', label: 'Commission' },
+      { value: 'Widget', label: 'Embeddable' },
     ],
     status: 'live',
-    url: 'https://foxesapp.netlify.app',
+    url: 'https://booking.foxestechnology.com',
     featured: true,
   },
   {
@@ -91,8 +91,8 @@ const PROJECTS: Project[] = [
     tech: ['Next.js', 'Algolia', 'Firebase', 'Stripe', 'Netlify'],
     features: ['Algolia Search', 'AI Recommendations', 'PDF Tickets', 'Hotel Pickup Maps', 'Cart & Wishlist Sync', 'ISR Pages'],
     stats: [
-      { value: '1M+', label: 'Bookings' },
-      { value: '4.9★', label: 'Rating' },
+      { value: 'PDF', label: 'Tickets' },
+      { value: 'Maps', label: 'Hotel Pickup' },
       { value: '24/7', label: 'Live' },
     ],
     status: 'live',
@@ -112,7 +112,7 @@ const PROJECTS: Project[] = [
     tech: ['Next.js', 'MongoDB', 'Algolia', 'next-intl', 'Stripe'],
     features: ['Multi-Tenant Architecture', 'Custom Domain per Brand', 'Tenant-Level Branding', 'i18n & RTL Support', 'Shared Admin Panel', 'Per-Tenant SEO'],
     stats: [
-      { value: '12+', label: 'Branded Sites' },
+      { value: 'Branded', label: 'Sites' },
       { value: 'Multi', label: 'Tenant' },
       { value: '1', label: 'Codebase' },
     ],
@@ -133,8 +133,8 @@ const PROJECTS: Project[] = [
     tech: ['Next.js', 'MongoDB', 'Tailwind', 'Cloudinary', 'Mailgun'],
     features: ['Advanced Search', 'Date Selection', 'Shopping Cart', 'QR Code Tickets', 'Admin Dashboard', 'Interactive Maps'],
     stats: [
-      { value: '10K+', label: 'Tours' },
-      { value: '150+', label: 'Countries' },
+      { value: 'QR', label: 'Tickets' },
+      { value: 'Maps', label: 'Interactive' },
       { value: '0%', label: 'Commission' },
     ],
     status: 'live',
@@ -150,15 +150,15 @@ const PROJECTS: Project[] = [
     icon: Bot,
     gradient: 'from-orange-500 via-red-500 to-rose-500',
     accentColor: 'orange',
-    tech: ['Next.js', 'Google Gemini', 'Pinecone', 'Stripe', 'SSE Streaming'],
+    tech: ['Next.js', 'MongoDB', 'Stripe', 'SSE Streaming'],
     features: ['4 Widget Modes', 'AI Chat Streaming', 'Knowledge Base', 'Team Invitations', 'Domain Whitelisting', 'Real-Time Analytics'],
     stats: [
       { value: '4', label: 'Widget Types' },
-      { value: '<1s', label: 'Response' },
-      { value: '∞', label: 'Conversations' },
+      { value: 'EN · AR', label: 'Languages' },
+      { value: 'Widget', label: 'Embeddable' },
     ],
     status: 'live',
-    url: 'https://ai-search-agent.netlify.app/',
+    url: 'https://search.foxestechnology.com/',
     featured: true,
   },
   {
@@ -171,15 +171,15 @@ const PROJECTS: Project[] = [
     icon: Mic,
     gradient: 'from-pink-500 via-rose-500 to-red-500',
     accentColor: 'pink',
-    tech: ['Next.js', 'OpenAI', 'Twilio', 'Redis', 'Stripe'],
+    tech: ['Next.js', 'Express', 'MongoDB', 'Stripe'],
     features: ['Voice Calls', 'Natural Conversation', 'Call Analytics', 'Subscription Billing', 'Team Management', 'Embeddable Widget'],
     stats: [
       { value: '24/7', label: 'Available' },
-      { value: '10+', label: 'Languages' },
-      { value: '-80%', label: 'Cost' },
+      { value: 'EN · AR', label: 'Languages' },
+      { value: 'Widget', label: 'Embeddable' },
     ],
     status: 'beta',
-    url: 'https://foxes-ai-voice.netlify.app/',
+    url: 'https://voice.foxestechnology.com/',
   },
   {
     id: 'eta',
@@ -194,9 +194,9 @@ const PROJECTS: Project[] = [
     tech: ['Next.js', 'MongoDB', 'Radix UI', 'Leaflet', 'Playwright'],
     features: ['Ambassador Profiles', 'Interactive Maps', 'i18n Support', 'E2E Testing', 'Role-Based Access', 'Event Management'],
     stats: [
-      { value: '200+', label: 'Ambassadors' },
-      { value: '15+', label: 'Cities' },
-      { value: '100%', label: 'Tested' },
+      { value: 'Profiles', label: 'Ambassadors' },
+      { value: 'Maps', label: 'Cities' },
+      { value: 'E2E', label: 'Tested' },
     ],
     status: 'live',
     url: 'https://foxes-eta.netlify.app/',
@@ -235,7 +235,7 @@ const PROJECTS: Project[] = [
     features: ['Ticket Scanning', 'Photo Capture', 'Offline Support', 'Real-Time Sync', 'Navigation Stack', 'Push Alerts'],
     stats: [
       { value: 'iOS', label: '& Android' },
-      { value: '100%', label: 'Offline' },
+      { value: 'Offline', label: 'Ready' },
       { value: 'Fast', label: 'Sync' },
     ],
     status: 'coming-soon',
@@ -275,7 +275,7 @@ const PROJECTS: Project[] = [
     stats: [
       { value: 'iOS', label: '& Android' },
       { value: 'Live', label: 'Tracking' },
-      { value: '99%', label: 'Uptime' },
+      { value: 'Offline', label: 'Mode' },
     ],
     status: 'coming-soon',
   },
@@ -399,6 +399,9 @@ function StatusBadge({ status, size = 'sm' }: { status: string; size?: 'sm' | 'm
 }
 
 /* ─── Marquee Strip ───────────────────────────────────────────────── */
+/** The strip holds the tech list twice, so one loop travels half its width. */
+const MARQUEE_SHIFT_PERCENT = 50;
+
 function TechMarquee() {
   const doubled = [...TECH_MARQUEE, ...TECH_MARQUEE];
   return (
@@ -407,7 +410,7 @@ function TechMarquee() {
       <div className="absolute inset-y-0 right-0 z-10 w-32 bg-gradient-to-l from-slate-950 to-transparent" />
       <motion.div
         className="flex gap-8 whitespace-nowrap"
-        animate={{ x: ['0%', '-50%'] }}
+        animate={{ x: ['0%', `-${MARQUEE_SHIFT_PERCENT}%`] }}
         transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
       >
         {doubled.map((tech, i) => (
@@ -1122,7 +1125,7 @@ export default function ShowcasePage() {
                 </div>
 
                 <p className="mt-8 text-sm text-gray-500">
-                  No credit card required &bull; Custom demos available &bull; 24/7 support
+                  Access is by invitation &bull; Walkthroughs on request &bull; Support in English and Arabic
                 </p>
               </motion.div>
             </div>
