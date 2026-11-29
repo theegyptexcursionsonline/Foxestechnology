@@ -276,13 +276,6 @@ function QuickWins() {
 function IntegrationOptions() {
     const integrations = [
         {
-            title: 'On-Premise Installation',
-            description: 'Full software installation on your own servers with complete data control',
-            icon: Settings,
-            difficulty: 'Professional',
-            time: 'Handled by our team',
-        },
-        {
             title: 'Cloud Deployment',
             description: 'We deploy and maintain your system on secure cloud infrastructure',
             icon: Code,
@@ -315,7 +308,7 @@ function IntegrationOptions() {
                     </p>
                 </motion.div>
 
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     {integrations.map((integration, index) => (
                         <motion.div
                             key={index}

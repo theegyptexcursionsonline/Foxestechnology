@@ -203,7 +203,7 @@ function FAQSection() {
         },
         {
             question: 'How secure is my data?',
-            answer: 'Connections are encrypted (SSL/TLS) and card payments run through Stripe, so card details never sit on our servers. You can choose on-premise installation for complete data control, or our managed cloud hosting with backups.',
+            answer: 'Connections are encrypted (SSL/TLS) and card payments run through Stripe, so card details never sit on our servers. Your data is kept on managed cloud hosting with backups.',
         },
     ];
 

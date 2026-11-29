@@ -245,7 +245,7 @@ export const searchableContent = [
     objectID: 'get-started',
     title: 'Implementation Guide',
     description: 'Implement your system in 3 steps',
-    content: 'Complete implementation guide for Foxes Technology software. Purchase and consultation, professional installation and setup by our team, comprehensive staff training, and go live. Includes on-premise, cloud, or hybrid deployment options. Full ownership and control of your system.',
+    content: 'Complete implementation guide for Foxes Technology software. Purchase and consultation, professional installation and setup by our team, comprehensive staff training, and go live. Runs on managed cloud hosting, with POS hardware and kiosks at your venue where you use them.',
     url: '/get-started',
     category: 'resources',
     tags: ['get started', 'implementation', 'installation', 'setup', 'launch', 'deployment', 'training'],

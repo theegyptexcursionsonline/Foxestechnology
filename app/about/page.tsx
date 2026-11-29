@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Flag, Target, Users, Award, Heart, Globe, Zap, Shield, Sparkles, CheckCircle } from 'lucide-react';
+import { ArrowRight, Flag, Target, Users, Heart, Globe, Zap, Shield, Sparkles, CheckCircle } from 'lucide-react';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 const BRAND_HOVER_PRIMARY = "hover:bg-red-700";
@@ -19,7 +19,6 @@ export default function AboutPage() {
             <ValuesSection />
             <Timeline />
             <TeamSection />
-            <AchievementsSection />
             <CareersCTA />
         </main>
     );
@@ -291,7 +290,6 @@ const timelineEvents = [
     { year: "2015", title: "Digital Revolution Starts", description: "Launched our first booking platform, bringing Egyptian tour operators online and into the digital age." },
     { year: "2020", title: "Transformation Accelerates", description: "Expanded beyond bookings to payments, analytics, and business intelligence as more operators came online." },
     { year: "2022", title: "Complete Ecosystem", description: "Unveiled our all-in-one platform: POS hardware, self-service kiosks, AI-powered tools, and comprehensive business management." },
-    { year: "2023", title: "National Recognition", description: "Became official technology partner of Egypt's Ministry of Tourism and Antiquities, leading nationwide digitization efforts." },
     { year: "Today", title: "Egypt's Digital Leader", description: "Serving operators across Egypt and the GCC, from a single boat to a multi-brand network, and still building." },
 ];
 
@@ -402,44 +400,6 @@ function TeamSection() {
                         </motion.div>
                     ))}
                 </div>
-            </div>
-        </section>
-    );
-}
-
-// 7. Achievements Section
-function AchievementsSection() {
-    return (
-        <section className="bg-gradient-to-b from-slate-50 to-white py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 p-12 shadow-xl ring-2 ring-amber-200"
-                >
-                    <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
-                        <div>
-                            <div className="inline-flex items-center gap-2 rounded-full bg-amber-100 px-4 py-2">
-                                <Award className="h-5 w-5 text-amber-600" />
-                                <span className="text-sm font-bold text-amber-900">Recognition</span>
-                            </div>
-                            <h2 className="mt-6 text-4xl font-black text-slate-900 lg:text-5xl">
-                                Official Transformation Partner
-                            </h2>
-                            <p className="mt-4 text-lg leading-relaxed text-slate-700">
-                                Recognized as the official technology partner of Egypt&apos;s Ministry of Tourism and Antiquities,
-                                we&apos;re leading the nationwide digital transformation initiative to modernize the entire Egyptian
-                                tourism ecosystem and position Egypt as a global digital tourism leader.
-                            </p>
-                        </div>
-                        <div className="flex justify-center">
-                            <div className="flex h-48 w-48 items-center justify-center rounded-3xl bg-amber-100 shadow-2xl lg:h-64 lg:w-64">
-                                <Award className="h-32 w-32 text-amber-600 lg:h-40 lg:w-40" />
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
             </div>
         </section>
     );

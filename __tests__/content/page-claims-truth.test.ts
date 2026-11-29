@@ -37,12 +37,15 @@ const RULES: Array<[string, RegExp]> = [
   ['a free trial', /free trial|no credit card|Free for \d+ days/i],
   // Card payments run through Stripe; no product takes Paymob, Fawry, Vodafone Cash or Instapay.
   ['a payment method we do not offer', /Paymob|Fawry|Vodafone Cash|Instapay/i],
+  // Decided 29 Nov (owner: "use best decision"): no record of a signed partnership with the
+  // Ministry, and no on-premise edition exists; both come off until there is one.
+  ['an unbacked partnership or edition', /official (?:technology |transformation )?partner|Ministry of Tourism|on-premise installation/i],
 ];
 
 describe('site search records name no payment method we do not offer', () => {
   it('lib/searchData.ts', () => {
     const text = readFileSync(path.join(root, 'lib/searchData.ts'), 'utf8');
-    expect(text.match(/Paymob|Fawry|Vodafone Cash|Instapay/gi) ?? []).toEqual([]);
+    expect(text.match(/Paymob|Fawry|Vodafone Cash|Instapay|on-premise, cloud, or hybrid/gi) ?? []).toEqual([]);
   });
 });
 
