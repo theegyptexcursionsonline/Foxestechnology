@@ -88,11 +88,16 @@ export async function loadPublishedCatalogues(): Promise<Catalogues> {
   return out;
 }
 
-/** "US$49" style amount in the page's language, whole units when the amount is whole. */
+/**
+ * The amount in the page's language, whole units when the amount is whole.
+ * Arabic names the currency in words ("٩٩ دولار أمريكي"): the "US$" symbol flips
+ * inside right-to-left text and read "$US ٩٩" (29 Nov, same as EO's "$US 0.00").
+ */
 export function formatAmount(p: PlanPrice, locale: 'en' | 'ar'): string {
   return new Intl.NumberFormat(locale === 'ar' ? 'ar-EG' : 'en-US', {
     style: 'currency',
     currency: p.currency,
+    ...(locale === 'ar' ? { currencyDisplay: 'name' as const } : {}),
     maximumFractionDigits: Number.isInteger(p.amount) ? 0 : 2,
   }).format(p.amount);
 }

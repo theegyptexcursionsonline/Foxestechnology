@@ -68,6 +68,16 @@ describe('reading a published plan list', () => {
   });
 });
 
+describe('amounts in each language', () => {
+  it('English uses the currency sign; Arabic names the currency in words, so no sign can flip in right-to-left text', () => {
+    expect(formatAmount({ amount: 99, currency: 'USD' }, 'en')).toBe('$99');
+    const ar = formatAmount({ amount: 99, currency: 'USD' }, 'ar');
+    expect(ar).toContain('دولار أمريكي');
+    expect(ar).not.toMatch(/US\$|\$/);
+    expect(formatAmount({ amount: 4790, currency: 'USD' }, 'ar')).toMatch(/^٤٬٧٩٠ دولار أمريكي$/);
+  });
+});
+
 describe('the pricing card', () => {
   const plans = parseCatalogue(PUBLISHED)!;
 
