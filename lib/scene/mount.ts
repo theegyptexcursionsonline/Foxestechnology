@@ -33,7 +33,8 @@ export function refusal(win: Window & typeof globalThis = window): string | null
   const nav = win.navigator as Navigator & { connection?: Hints; deviceMemory?: number };
   if (win.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return "reduced-motion";
   if (win.matchMedia?.("(prefers-reduced-data: reduce)").matches || nav.connection?.saveData) return "save-data";
-  if (/(^|-)[23]g$/.test(nav.connection?.effectiveType ?? "")) return "slow-network";
+  // "3g" also covers ordinary phone lines with a long round trip, and a scene is smaller than one photo.
+  if (/2g$/.test(nav.connection?.effectiveType ?? "")) return "slow-network";
   // Both are hints some browsers leave out; a missing hint is not a weak device.
   if ((nav.deviceMemory ?? 8) < 4 || (nav.hardwareConcurrency ?? 8) < 4) return "weak-device";
   if (typeof win.WebGL2RenderingContext === "undefined") return "no-webgl";
@@ -73,7 +74,7 @@ export function mountScene(host: HTMLElement, options: MountOptions): Mounted {
     raf = 0; if (!scene || !canvas) return;
     // Idle movement is drawn at half rate to spare the battery; a hand or a change of view gets every frame.
     if (last && now - last < 28 && now > busy && !pointer.dragging) { ask(); return; }
-    const gap = last ? now - last : 16; last = now; const delta = Math.min(gap, 50) / 1000; if (!held) clock += delta;
+    const gap = last ? now - last : 16; last = now; const delta = Math.min(gap, 500) / 1000; if (!held) clock += delta;
     let more: boolean;
     try { more = scene.frame(clock, held ? 0 : delta, pointer, canvas.width / canvas.height); scene.renderer.draw(canvas.width, canvas.height, clock); } catch { end("error"); return; }
     if (canvas.style.opacity !== "1") { canvas.style.opacity = "1"; report(held ? "paused" : "live"); }

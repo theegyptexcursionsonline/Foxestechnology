@@ -14,7 +14,7 @@ describe('who keeps the still picture', () => {
     ['reduced motion', { matches: ['reduced-motion'] }, 'reduced-motion'],
     ['a reduced-data preference', { matches: ['reduced-data'] }, 'save-data'],
     ['data saver', { nav: { connection: { saveData: true } } }, 'save-data'],
-    ['a slow connection', { nav: { connection: { effectiveType: '3g' } } }, 'slow-network'],
+    ['a slow connection', { nav: { connection: { effectiveType: '2g' } } }, 'slow-network'],
     ['a very slow connection', { nav: { connection: { effectiveType: 'slow-2g' } } }, 'slow-network'],
     ['little memory', { nav: { deviceMemory: 2 } }, 'weak-device'],
     ['few processor cores', { nav: { hardwareConcurrency: 2 } }, 'weak-device'],
@@ -23,6 +23,7 @@ describe('who keeps the still picture', () => {
 
   it('lets a capable device run it, and does not read missing hints as weakness', () => {
     expect(refusal(device())).toBeNull();
+    expect(refusal(device({ nav: { connection: { effectiveType: '3g' } } }))).toBeNull();
     expect(refusal(device({ nav: { hardwareConcurrency: undefined, connection: { effectiveType: '4g' } } }))).toBeNull();
   });
 });
