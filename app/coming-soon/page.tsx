@@ -22,6 +22,9 @@ const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const HERO_SLIDES = ['/coming-soon/hero.png', '/coming-soon/egypt.png', '/coming-soon/uae.png', '/coming-soon/saudi.png', '/coming-soon/oman.png'];
 const SLIDE_NAMES = ['The Middle East', 'Egypt', 'United Arab Emirates', 'Saudi Arabia', 'Oman'];
 
+/** Fetch the next likely page once a visitor points at its link. Fetched only, never run ahead of time. */
+const NEXT_PAGE = JSON.stringify({ prefetch: [{ where: { href_matches: '/request-access*' }, eagerness: 'moderate' }] });
+
 const STATS = [
   { n: '24/7', l: 'on your own website' },
   { n: '2', l: 'languages for guests' },
@@ -45,6 +48,12 @@ const CSS = `
 .fx-gold { background: linear-gradient(96deg,#f8e6b0,#eaba63 38%,#c9863a 66%,#f4d79a); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fx-gold-shimmer { background: linear-gradient(100deg,#b98a48 0%,#f7e6b4 18%,#eaba63 38%,#cd933f 60%,#f3d695 82%); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: fxShimmer 5.5s linear infinite; }
 .fx-grain { position: fixed; inset: -50%; width: 200%; height: 200%; pointer-events: none; opacity: .05; mix-blend-mode: overlay; z-index: 70; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); animation: fxGrain 7s steps(8) infinite; }
+/* Sections rise as they are scrolled in. Their boxes use clip, not hidden: a hidden box is its own scroll area and would hold the motion still. Without this feature, or with reduced motion, they are simply there. */
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) { .fx-rise { animation: fxRise linear both; animation-timeline: view(); animation-range: entry 0px entry 180px; } } }
+/* The hero arrives with the stylesheet, so its words and form never wait for the script. */
+@media (prefers-reduced-motion: no-preference) { .fx-in { animation: fxIn .7s cubic-bezier(.22,1,.36,1) both; } }
+@keyframes fxIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes fxRise { from { opacity: .15; transform: translateY(30px); } to { opacity: 1; transform: none; } }
 .fx-hairline { background-image: linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 28%,rgba(255,255,255,.02)); }
 `;
 
@@ -100,15 +109,6 @@ function Waitlist({ email, setEmail, onSubmit, status, message }: { email: strin
   );
 }
 
-const fadeUp = {
-  initial: { opacity: 0, y: 30 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-80px' },
-  transition: { duration: 0.7, ease: EASE },
-};
-const heroWrap = { hidden: {}, show: { transition: { staggerChildren: 0.1, delayChildren: 0.1 } } };
-const heroItem = { hidden: { opacity: 0, y: 22 }, show: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE } } };
-
 export default function ComingSoonPage() {
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<SignupStatus>('idle');
@@ -153,8 +153,9 @@ export default function ComingSoonPage() {
   };
 
   return (
-    <div className={`${playfair.variable} ${inter.variable} ${grotesk.variable} relative min-h-screen overflow-x-hidden bg-[#0a0806] text-white antialiased selection:bg-amber-200/30`} style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+    <div className={`${playfair.variable} ${inter.variable} ${grotesk.variable} relative min-h-screen overflow-x-hidden overflow-x-clip bg-[#0a0806] text-white antialiased selection:bg-amber-200/30`} style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
       <style dangerouslySetInnerHTML={{ __html: CSS }} />
+      <script type="speculationrules" dangerouslySetInnerHTML={{ __html: NEXT_PAGE }} />
       <div className="fx-grain" aria-hidden />
       <ExitIntentModal isOpen={showExitIntent} onClose={() => setShowExitIntent(false)} />
 
@@ -176,48 +177,48 @@ export default function ComingSoonPage() {
         <div className="pointer-events-none absolute bottom-[2%] right-[6%] size-[42vw] max-w-[560px] rounded-full bg-[radial-gradient(circle,rgba(201,134,58,0.18),transparent_64%)] blur-3xl" style={{ animation: 'fxAurora2 17s ease-in-out infinite' }} />
         <div ref={spotRef} className="pointer-events-none absolute inset-0 z-[5] hidden sm:block" aria-hidden />
 
-        <motion.div variants={heroWrap} initial="hidden" animate="show" className="relative z-10 mx-auto grid w-full max-w-2xl items-center gap-x-10 lg:max-w-[1240px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
+        <div className="relative z-10 mx-auto grid w-full max-w-2xl items-center gap-x-10 lg:max-w-[1240px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           <div className="relative rounded-[1.9rem] fx-hairline p-px shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:rounded-[2.4rem]">
             <div className="relative overflow-hidden rounded-[1.85rem] bg-[#0d0a07]/70 px-6 py-9 backdrop-blur-2xl sm:rounded-[2.35rem] sm:px-12 sm:py-12 lg:px-9 lg:py-10">
               <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.06] via-transparent to-transparent" />
 
               <div className="relative flex flex-col items-center text-center">
                 {/* launch pill */}
-                <motion.div variants={heroItem} className="mb-7 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-200/[0.07] px-3.5 py-1.5">
+                <div style={{ animationDelay: '0.08s' }} className="fx-in mb-7 inline-flex items-center gap-2 rounded-full border border-amber-200/25 bg-amber-200/[0.07] px-3.5 py-1.5">
                   <span className="relative flex size-1.5"><span className="absolute inline-flex size-full rounded-full bg-amber-300" style={{ animation: 'fxPulse 2s ease-in-out infinite' }} /><span className="relative inline-flex size-1.5 rounded-full bg-amber-300" /></span>
                   <span style={mono} className="text-[10px] uppercase tracking-[0.24em] text-amber-100/85 sm:text-[11px]">Opening soon<span aria-hidden className="mx-2 text-amber-100/40">·</span><span lang="ar" dir="rtl" className="normal-case tracking-normal">قريبًا</span></span>
-                </motion.div>
+                </div>
 
                 {/* lockup */}
-                <motion.div variants={heroItem} className="mb-6 flex items-center gap-3">
+                <div style={{ animationDelay: '0.15s' }} className="fx-in mb-6 flex items-center gap-3">
                   <span className="flex size-11 items-center justify-center overflow-hidden rounded-2xl fx-hairline p-px">
                     <span className="flex size-full items-center justify-center rounded-[14px] bg-[#15100b]">
                       <Image src="/foxes1.png" alt="Foxes Technology" width={40} height={40} className="size-7 object-contain" priority />
                     </span>
                   </span>
                   <span style={serif} className="text-xl font-medium tracking-tight text-white sm:text-2xl">Foxes Technology</span>
-                </motion.div>
+                </div>
 
                 {/* eyebrow */}
-                <motion.p variants={heroItem} style={mono} className="mb-5 flex items-center text-[10px] uppercase tracking-[0.22em] text-amber-200/75 sm:mb-6 sm:text-[11px]">
+                <p style={{ ...mono, animationDelay: '0.22s' }} className="fx-in mb-5 flex items-center text-[10px] uppercase tracking-[0.22em] text-amber-200/75 sm:mb-6 sm:text-[11px]">
                   Egypt<GoldDot />GCC<GoldDot />MENA
-                </motion.p>
+                </p>
 
                 {/* headline */}
-                <motion.h1 variants={heroItem} style={serif} className="text-[2.05rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_8px_34px_rgba(0,0,0,0.6)] sm:text-[3.4rem] sm:leading-[1.02] lg:text-[3.5rem]">
+                <h1 style={{ ...serif, animationDelay: '0.29s' }} className="fx-in text-[2.05rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_8px_34px_rgba(0,0,0,0.6)] sm:text-[3.4rem] sm:leading-[1.02] lg:text-[3.5rem]">
                   <span className="block">Booking tools</span>
                   <span className="fx-gold-shimmer block pb-[0.08em]">for tours</span>
                   <span className="block">and activities.</span>
-                </motion.h1>
+                </h1>
 
-                <motion.p variants={heroItem} className="mx-auto mt-6 max-w-md text-[14.5px] font-light leading-relaxed text-amber-50/70 sm:text-[15.5px]">
+                <p style={{ animationDelay: '0.36s' }} className="fx-in mx-auto mt-6 max-w-md text-[14.5px] font-light leading-relaxed text-amber-50/70 sm:text-[15.5px]">
                   Take direct bookings on your own website, answer guests day and night, and run the day from
                   one place. Access is opening in stages across Egypt, the GCC &amp; MENA.
-                </motion.p>
+                </p>
 
-                <motion.div variants={heroItem} className="mt-8 flex w-full flex-col items-center sm:mt-9">
+                <div style={{ animationDelay: '0.43s' }} className="fx-in mt-8 flex w-full flex-col items-center sm:mt-9">
                   <Waitlist email={email} setEmail={setEmail} onSubmit={handleSubmit} status={status} message={message} />
-                </motion.div>
+                </div>
               </div>
             </div>
           </div>
@@ -225,7 +226,7 @@ export default function ComingSoonPage() {
           <div className="mt-10 lg:mt-0"><HomeScene paused={paused} onPause={setPaused} /></div>
 
           {/* slide label + dots */}
-          <motion.div variants={heroItem} className="mt-7 flex flex-col items-center gap-3 lg:col-span-2">
+          <div style={{ animationDelay: '0.50s' }} className="fx-in mt-7 flex flex-col items-center gap-3 lg:col-span-2">
             <div className="flex h-4 items-center overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.span key={slide} style={mono} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: EASE }} className="text-[10px] uppercase tracking-[0.3em] text-amber-100/70">
@@ -238,8 +239,8 @@ export default function ComingSoonPage() {
                 <button key={i} type="button" onClick={() => setSlide(i)} aria-label={`View ${SLIDE_NAMES[i]}`} className={`h-1.5 rounded-full transition-all duration-500 ${slide === i ? 'w-7 bg-gradient-to-r from-amber-200 to-amber-400' : 'w-1.5 bg-white/25 hover:bg-white/45'}`} />
               ))}
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         {/* scroll cue */}
         <div className="pointer-events-none absolute bottom-6 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 sm:flex" style={{ animation: 'fxBob 2.4s ease-in-out infinite' }}>
@@ -249,28 +250,28 @@ export default function ComingSoonPage() {
       </section>
 
       {/* ===== STATS ===== */}
-      <section className="relative overflow-hidden border-y border-white/[0.06] bg-[#0c0a07]">
+      <section className="relative overflow-hidden overflow-clip border-y border-white/[0.06] bg-[#0c0a07]">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_120%_at_50%_0%,rgba(234,170,80,0.08),transparent_70%)]" />
         <div className="relative mx-auto grid max-w-4xl grid-cols-3 gap-y-10 px-6 py-16 sm:py-20">
-          {STATS.map((s, i) => (
-            <motion.div key={s.l} {...fadeUp} transition={{ ...fadeUp.transition, delay: i * 0.08 }} className="flex flex-col items-center text-center">
+          {STATS.map((s) => (
+            <div key={s.l} className="fx-rise flex flex-col items-center text-center">
               <span style={serif} className="fx-gold text-5xl font-medium leading-none sm:text-6xl">{s.n}</span>
               <span style={mono} className="mt-3 text-[10px] uppercase tracking-[0.24em] text-amber-50/45 sm:text-[11px]">{s.l}</span>
-            </motion.div>
+            </div>
           ))}
         </div>
       </section>
 
       {/* ===== FAQ ===== */}
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden overflow-clip">
         <Image src="/coming-soon/egypt.png" alt="" fill sizes="100vw" className="object-cover opacity-[0.08]" />
         <div className="absolute inset-0 bg-[#0a0806]/90" />
         <div className="relative mx-auto max-w-3xl px-6 py-20 sm:py-28">
-          <motion.div {...fadeUp} className="mb-12 text-center">
+          <div className="fx-rise mb-12 text-center">
             <p style={mono} className="mb-4 text-[10px] uppercase tracking-[0.32em] text-amber-200/65 sm:text-[11px]">Good to know</p>
             <h2 style={serif} className="text-3xl font-medium text-white sm:text-4xl lg:text-[3.25rem]">Questions, <span className="fx-gold">answered.</span></h2>
-          </motion.div>
-          <motion.div {...fadeUp} className="rounded-[1.6rem] fx-hairline p-px">
+          </div>
+          <div className="fx-rise rounded-[1.6rem] fx-hairline p-px">
             <div className="overflow-hidden rounded-[1.55rem] bg-[#100c08]/80 px-5 backdrop-blur-xl sm:px-7">
               <div className="divide-y divide-white/[0.07]">
                 {FAQS.map((f, i) => (
@@ -290,16 +291,16 @@ export default function ComingSoonPage() {
                 ))}
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* ===== FINAL CTA ===== */}
-      <section className="relative overflow-hidden">
+      <section className="relative overflow-hidden overflow-clip">
         <Image src="/coming-soon/saudi.png" alt="" fill sizes="100vw" className="object-cover opacity-25" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#0a0806] via-[#0a0806]/85 to-[#0a0806]" />
         <div className="pointer-events-none absolute left-1/2 top-1/2 size-[70vw] max-w-[680px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(234,170,80,0.16),transparent_64%)] blur-3xl" />
-        <motion.div {...fadeUp} className="relative z-10 mx-auto w-full max-w-xl px-5 py-20 sm:py-28">
+        <div className="fx-rise relative z-10 mx-auto w-full max-w-xl px-5 py-20 sm:py-28">
           <div className="relative rounded-[2.1rem] fx-hairline p-px shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)]">
             <div className="relative overflow-hidden rounded-[2.05rem] bg-[#0d0a07]/75 px-7 py-12 text-center backdrop-blur-2xl sm:px-12 sm:py-14">
               <Sparkles className="mx-auto mb-5 size-6 text-amber-300" strokeWidth={1.5} />
@@ -310,7 +311,7 @@ export default function ComingSoonPage() {
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* ===== FOOTER ===== */}
