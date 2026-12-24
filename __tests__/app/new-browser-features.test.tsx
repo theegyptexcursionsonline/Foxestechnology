@@ -20,8 +20,10 @@ describe('newer browser features', () => {
   });
   it('ties motion to scrolling only where supported and wanted', () => expect(read('app/coming-soon/page.tsx')).toMatch(/@supports \(animation-timeline: view\(\)\) \{ @media \(prefers-reduced-motion: no-preference\) \{ \.fx-rise \{ animation: [^;]+; animation-timeline: view\(\);/));
   it('keeps the boxes around that motion from becoming scroll areas, which would hold it still', () => {
-    const page = read('app/coming-soon/page.tsx').split('===== STATS')[1];
-    for (const box of page.match(/<section className="[^"]*"/g) ?? []) expect(box).toContain('overflow-clip');
+    // The hero too: a script or keyboard focus could otherwise scroll its headline out of place.
+    const boxes = read('app/coming-soon/page.tsx').match(/<section [^>]*?className="[^"]*overflow-hidden[^"]*"/g) ?? [];
+    expect(boxes).toHaveLength(4);
+    for (const box of boxes) expect(box).toContain('overflow-clip');
     expect(read('app/coming-soon/page.tsx')).toContain('overflow-x-hidden overflow-x-clip');
   });
   it('changes pages softly, and not for reduced motion', () => expect(read('app/globals.css')).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*@view-transition \{ navigation: auto; \}/));

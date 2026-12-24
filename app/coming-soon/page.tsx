@@ -160,7 +160,7 @@ export default function ComingSoonPage() {
       <ExitIntentModal isOpen={showExitIntent} onClose={() => setShowExitIntent(false)} />
 
       {/* ===== HERO ===== */}
-      <section onMouseMove={onHeroMove} className="relative flex min-h-[100svh] items-center justify-center overflow-hidden px-4 py-20 sm:px-6 sm:py-24">
+      <section onMouseMove={onHeroMove} className="relative flex min-h-[100svh] items-center justify-center overflow-hidden overflow-clip px-4 py-20 sm:px-6 sm:py-24">
         {/* Ken-Burns slides */}
         <div className="absolute inset-0">
           {HERO_SLIDES.map((src, i) => (
