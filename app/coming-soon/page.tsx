@@ -6,6 +6,7 @@ import Image from 'next/image';
 import ExitIntentModal from '@/components/ExitIntentModal';
 import { joinPriorityList, prepareEmailSignup, readSignupTrap, PRIORITY_LIST_MESSAGES } from '@/lib/priority-list';
 import SignupTrap from '@/components/SignupTrap';
+import HomeScene from '@/components/home-scene/HomeScene';
 import { useAdoptTypedValues, useScriptReady } from '@/lib/use-script-ready';
 import { Playfair_Display, Inter, Space_Grotesk } from 'next/font/google';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
@@ -116,6 +117,9 @@ export default function ComingSoonPage() {
   const [hasShownExitIntent, setHasShownExitIntent] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  // Only the first photo competes for the first paint; the others arrive before the first change.
+  const [allSlides, setAllSlides] = useState(false);
   const spotRef = useRef<HTMLDivElement>(null);
 
   const onHeroMove = (e: React.MouseEvent<HTMLElement>) => {
@@ -127,7 +131,8 @@ export default function ComingSoonPage() {
     el.style.background = `radial-gradient(680px circle at ${x}% ${y}%, rgba(234,186,99,0.12), transparent 60%)`;
   };
 
-  useEffect(() => { const t = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5500); return () => clearInterval(t); }, []);
+  useEffect(() => { const show = () => setAllSlides(true); if (document.readyState === 'complete') { show(); return; } window.addEventListener('load', show, { once: true }); return () => window.removeEventListener('load', show); }, []);
+  useEffect(() => { if (paused) return; const t = setInterval(() => setSlide((s) => (s + 1) % HERO_SLIDES.length), 5500); return () => clearInterval(t); }, [paused]);
 
   useEffect(() => {
     const onLeave = (e: MouseEvent) => { if (e.clientY <= 0 && !hasShownExitIntent && status !== 'success') { setShowExitIntent(true); setHasShownExitIntent(true); } };
@@ -159,7 +164,7 @@ export default function ComingSoonPage() {
         <div className="absolute inset-0">
           {HERO_SLIDES.map((src, i) => (
             <motion.div key={src} className="absolute inset-0" initial={false} animate={{ opacity: slide === i ? 1 : 0, scale: slide === i ? 1.16 : 1.04 }} transition={{ opacity: { duration: 1.6, ease: 'easeInOut' }, scale: { duration: 7.5, ease: 'easeOut' } }}>
-              <Image src={src} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />
+              {(i === 0 || allSlides) && <Image src={src} alt="" fill priority={i === 0} sizes="100vw" className="object-cover" />}
             </motion.div>
           ))}
         </div>
@@ -171,9 +176,9 @@ export default function ComingSoonPage() {
         <div className="pointer-events-none absolute bottom-[2%] right-[6%] size-[42vw] max-w-[560px] rounded-full bg-[radial-gradient(circle,rgba(201,134,58,0.18),transparent_64%)] blur-3xl" style={{ animation: 'fxAurora2 17s ease-in-out infinite' }} />
         <div ref={spotRef} className="pointer-events-none absolute inset-0 z-[5] hidden sm:block" aria-hidden />
 
-        <motion.div variants={heroWrap} initial="hidden" animate="show" className="relative z-10 mx-auto w-full max-w-2xl">
+        <motion.div variants={heroWrap} initial="hidden" animate="show" className="relative z-10 mx-auto grid w-full max-w-2xl items-center gap-x-10 lg:max-w-[1240px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.18fr)]">
           <div className="relative rounded-[1.9rem] fx-hairline p-px shadow-[0_40px_120px_-30px_rgba(0,0,0,0.9)] sm:rounded-[2.4rem]">
-            <div className="relative overflow-hidden rounded-[1.85rem] bg-[#0d0a07]/70 px-6 py-9 backdrop-blur-2xl sm:rounded-[2.35rem] sm:px-12 sm:py-12">
+            <div className="relative overflow-hidden rounded-[1.85rem] bg-[#0d0a07]/70 px-6 py-9 backdrop-blur-2xl sm:rounded-[2.35rem] sm:px-12 sm:py-12 lg:px-9 lg:py-10">
               <div className="pointer-events-none absolute inset-0 rounded-[inherit] bg-gradient-to-b from-white/[0.06] via-transparent to-transparent" />
 
               <div className="relative flex flex-col items-center text-center">
@@ -199,7 +204,7 @@ export default function ComingSoonPage() {
                 </motion.p>
 
                 {/* headline */}
-                <motion.h1 variants={heroItem} style={serif} className="text-[2.05rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_8px_34px_rgba(0,0,0,0.6)] sm:text-[3.4rem] sm:leading-[1.02] lg:text-[4.5rem]">
+                <motion.h1 variants={heroItem} style={serif} className="text-[2.05rem] font-medium leading-[1.06] tracking-[-0.02em] text-white drop-shadow-[0_8px_34px_rgba(0,0,0,0.6)] sm:text-[3.4rem] sm:leading-[1.02] lg:text-[3.5rem]">
                   <span className="block">Booking tools</span>
                   <span className="fx-gold-shimmer block pb-[0.08em]">for tours</span>
                   <span className="block">and activities.</span>
@@ -217,8 +222,10 @@ export default function ComingSoonPage() {
             </div>
           </div>
 
+          <div className="mt-10 lg:mt-0"><HomeScene paused={paused} onPause={setPaused} /></div>
+
           {/* slide label + dots */}
-          <motion.div variants={heroItem} className="mt-7 flex flex-col items-center gap-3">
+          <motion.div variants={heroItem} className="mt-7 flex flex-col items-center gap-3 lg:col-span-2">
             <div className="flex h-4 items-center overflow-hidden">
               <AnimatePresence mode="wait">
                 <motion.span key={slide} style={mono} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.45, ease: EASE }} className="text-[10px] uppercase tracking-[0.3em] text-amber-100/70">
