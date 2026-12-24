@@ -3,14 +3,22 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { Menu, X, ChevronRight, ArrowRight, Search } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import SearchBar from './SearchBar';
+import { PAGES_WITH_A_LIGHT_TOP } from '@/lib/page-top';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 const BRAND_HOVER_PRIMARY = "hover:bg-red-700";
 
 export default function Header() {
+  const pathname = usePathname();
+  // The bar floats over the page and is white because almost every page opens on a dark
+  // hero. On the pages that open on a white sheet, white on white left the whole menu
+  // invisible until the visitor scrolled (24 Dec 2026), so there the bar carries its own
+  // light surface and dark type from the first pixel.
+  const onLightTop = PAGES_WITH_A_LIGHT_TOP.has(pathname);
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -67,9 +75,11 @@ export default function Header() {
     <>
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-          isScrolled
-            ? 'bg-gradient-to-b from-black/50 via-black/30 to-transparent backdrop-blur-2xl shadow-2xl shadow-black/20 border-b border-white/10'
-            : 'bg-transparent'
+          onLightTop
+            ? 'bg-white/95 backdrop-blur-xl border-b border-slate-200 shadow-sm'
+            : isScrolled
+              ? 'bg-gradient-to-b from-black/50 via-black/30 to-transparent backdrop-blur-2xl shadow-2xl shadow-black/20 border-b border-white/10'
+              : 'bg-transparent'
         }`}
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -92,8 +102,12 @@ export default function Header() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="group relative px-4 py-2 text-sm font-bold tracking-tight text-white transition-all rounded-lg hover:bg-white/10 drop-shadow-lg"
-                  style={{ textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
+                  className={`group relative px-4 py-2 text-sm font-bold tracking-tight transition-all rounded-lg ${
+                    onLightTop
+                      ? 'text-slate-800 hover:bg-slate-100 hover:text-red-600'
+                      : 'text-white hover:bg-white/10 drop-shadow-lg'
+                  }`}
+                  style={onLightTop ? undefined : { textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
                 >
                   {link.label}
                   <span className={`absolute bottom-0 left-1/2 h-0.5 w-0 -translate-x-1/2 ${BRAND_COLOR_PRIMARY} transition-all duration-300 group-hover:w-1/2`}></span>
@@ -105,8 +119,12 @@ export default function Header() {
             <div className="hidden lg:flex items-center gap-3">
               <button
                 onClick={() => setIsSearchOpen(!isSearchOpen)}
-                className="p-2 text-sm font-bold tracking-tight text-white transition-all rounded-lg hover:bg-white/10 drop-shadow-lg"
-                style={{ textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
+                className={`p-2 text-sm font-bold tracking-tight transition-all rounded-lg ${
+                  onLightTop
+                    ? 'text-slate-800 hover:bg-slate-100 hover:text-red-600'
+                    : 'text-white hover:bg-white/10 drop-shadow-lg'
+                }`}
+                style={onLightTop ? undefined : { textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
                 aria-label="Search"
               >
                 <Search className="h-5 w-5" />
@@ -124,8 +142,12 @@ export default function Header() {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 rounded-xl transition-all hover:bg-white/10 text-white drop-shadow-lg"
-              style={{ textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
+              className={`lg:hidden p-2 rounded-xl transition-all ${
+                onLightTop
+                  ? 'text-slate-800 hover:bg-slate-100'
+                  : 'text-white hover:bg-white/10 drop-shadow-lg'
+              }`}
+              style={onLightTop ? undefined : { textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
               aria-label="Toggle menu"
             >
               {isMobileMenuOpen ? (

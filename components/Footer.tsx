@@ -97,11 +97,11 @@ const NewsletterSignup = () => {
           </div>
           <div>
             <h3 className="text-xl font-black text-white">Hear from us</h3>
-            <p className="text-sm font-medium text-white/80">Product news by email</p>
+            <p className="text-sm font-medium text-white">Product news by email</p>
           </div>
         </div>
 
-        <p className="mb-5 text-sm leading-relaxed text-white/90">
+        <p className="mb-5 text-sm leading-relaxed text-white">
           Leave your email and we will write to you when there is news about Foxes products.
         </p>
 
@@ -206,7 +206,7 @@ export default function Footer() {
         {/* Bottom Section: Copyright + Legal + Social */}
         <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
           <div className="flex flex-col items-center gap-4 md:flex-row md:items-start">
-            <p className="text-center text-sm text-slate-500 md:text-left">
+            <p className="text-center text-sm text-slate-600 md:text-left">
               © {new Date().getFullYear()} <span className="font-bold text-slate-700">Foxes Technology</span>. All rights reserved.
             </p>
             <div className="hidden h-5 w-px bg-slate-300 md:block"></div>
@@ -215,7 +215,7 @@ export default function Footer() {
                 <Link
                   key={link.name}
                   href={link.href}
-                  className="font-medium text-slate-500 transition-colors hover:text-red-600"
+                  className="font-medium text-slate-600 transition-colors hover:text-red-700"
                 >
                   {link.name}
                 </Link>

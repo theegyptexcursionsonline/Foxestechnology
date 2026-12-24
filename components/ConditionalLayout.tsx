@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ComingSoonContent from '@/app/ComingSoonContent';
+import { PAGES_NEEDING_ROOM_FOR_THE_HEADER } from '@/lib/page-top';
 
 export default function ConditionalLayout({
   children,
@@ -60,10 +61,14 @@ export default function ConditionalLayout({
     return <>{children}</>;
   }
 
+  // The header floats over the page. A page whose own markup starts at y=0 needs room for
+  // it, or its first line sits under the logo (/careers/apply did, at 1440 and 390).
+  const needsRoom = PAGES_NEEDING_ROOM_FOR_THE_HEADER.has(pathname);
+
   return (
     <>
       <Header />
-      <main>{children}</main>
+      <main className={needsRoom ? 'pt-16 lg:pt-20' : undefined}>{children}</main>
       <Footer />
     </>
   );

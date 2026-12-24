@@ -41,6 +41,30 @@ const PUBLIC_FILES = [
   'app/solutions/analytics/page.tsx',
 ];
 
+/**
+ * The rest of the site. These pages sit behind the coming-soon screen today and go live
+ * the day the doors open, so their links are held to the same rule now. `/careers/apply`
+ * linked to `/privacy`, which has never been a page here — the policy is `/privacy-policy`
+ * — and a walk on 24 December 2026 landed on the 404 from the form's own consent line.
+ */
+const PAGES_BEHIND_THE_GATE = [
+  'app/about/page.tsx',
+  'app/careers/page.tsx',
+  'app/careers/apply/page.tsx',
+  'app/contact/page.tsx',
+  'app/cookie-policy/page.tsx',
+  'app/docs/page.tsx',
+  'app/get-started/page.tsx',
+  'app/pricing/page.tsx',
+  'app/privacy-policy/page.tsx',
+  'app/refund-policy/page.tsx',
+  'app/showcase/page.tsx',
+  'app/solutions/page.tsx',
+  'app/support/page.tsx',
+  'app/terms-of-service/page.tsx',
+  'app/features/FeaturesClient.tsx',
+];
+
 function routeExists(href: string): boolean {
   const pathname = href.split(/[?#]/)[0].replace(/\/$/, '');
   if (pathname === '') return fs.existsSync(path.join(ROOT, 'app/page.tsx'));
@@ -64,13 +88,18 @@ describe('internal links on the public pages', () => {
     expect(all.length).toBeGreaterThan(25);
   });
 
-  for (const file of PUBLIC_FILES) {
+  for (const file of [...PUBLIC_FILES, ...PAGES_BEHIND_THE_GATE]) {
     it(`${file}: every literal link has a page`, () => {
       const source = fs.readFileSync(path.join(ROOT, file), 'utf8');
       const missing = literalLinks(source).filter((href) => !routeExists(href));
       expect(missing).toEqual([]);
     });
   }
+
+  it('finds links in the pages behind the gate too, so the check is not empty', () => {
+    const all = PAGES_BEHIND_THE_GATE.flatMap((file) => literalLinks(fs.readFileSync(path.join(ROOT, file), 'utf8')));
+    expect(all.length).toBeGreaterThan(20);
+  });
 
   it('every landing page exists in both languages, so the language switch never lands on a 404', () => {
     const missing: string[] = [];

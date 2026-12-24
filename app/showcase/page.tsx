@@ -414,7 +414,7 @@ function TechMarquee() {
         transition={{ duration: 30, repeat: Infinity, ease: 'linear' }}
       >
         {doubled.map((tech, i) => (
-          <span key={i} className="flex items-center gap-2 text-sm font-medium text-gray-500">
+          <span key={i} className="flex items-center gap-2 text-sm font-medium text-gray-400">
             <span className="h-1 w-1 rounded-full bg-red-500/60" />
             {tech}
           </span>
@@ -460,7 +460,7 @@ function FeaturedCard({ project, onPreview }: { project: Project; onPreview: (p:
               <h3 className="text-2xl font-black text-white leading-tight sm:text-3xl mb-2">
                 {project.name}
               </h3>
-              <p className="text-sm font-semibold uppercase tracking-wider text-gray-500 mb-4">{project.tagline}</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-gray-400 mb-4">{project.tagline}</p>
               <p className="text-base leading-relaxed text-gray-400 mb-6">{project.description}</p>
 
               <div className="flex flex-wrap gap-2 mb-6">
@@ -505,7 +505,7 @@ function FeaturedCard({ project, onPreview }: { project: Project; onPreview: (p:
                 className="rounded-2xl border border-white/[0.06] bg-white/[0.03] p-6 text-center transition-all hover:border-white/[0.12] hover:bg-white/[0.06]"
               >
                 <div className="text-3xl font-black text-white sm:text-4xl">{stat.value}</div>
-                <div className="text-xs font-bold uppercase tracking-wider text-gray-500 mt-1">{stat.label}</div>
+                <div className="text-xs font-bold uppercase tracking-wider text-gray-400 mt-1">{stat.label}</div>
               </motion.div>
             ))}
           </div>
@@ -548,7 +548,7 @@ function ProjectCard({ project, index, onPreview }: { project: Project; index: n
               </div>
               <div>
                 <h3 className="text-base font-bold text-white leading-tight">{project.name}</h3>
-                <p className="text-[11px] font-semibold text-gray-500 mt-0.5 uppercase tracking-wider">{project.tagline}</p>
+                <p className="text-[11px] font-semibold text-gray-400 mt-0.5 uppercase tracking-wider">{project.tagline}</p>
               </div>
             </div>
             <StatusBadge status={project.status} />
@@ -565,7 +565,7 @@ function ProjectCard({ project, index, onPreview }: { project: Project; index: n
               </span>
             ))}
             {project.tech.length > 4 && (
-              <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-gray-500">
+              <span className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2 py-0.5 text-[10px] font-semibold text-gray-400">
                 +{project.tech.length - 4}
               </span>
             )}
@@ -576,7 +576,7 @@ function ProjectCard({ project, index, onPreview }: { project: Project; index: n
             {project.stats.map((stat) => (
               <div key={stat.label} className="rounded-xl border border-white/[0.06] bg-white/[0.03] px-2.5 py-2 text-center transition-colors group-hover:border-white/[0.1]">
                 <div className="text-sm font-black text-white">{stat.value}</div>
-                <div className="text-[9px] font-bold uppercase tracking-wider text-gray-500 mt-0.5">{stat.label}</div>
+                <div className="text-[9px] font-bold uppercase tracking-wider text-gray-400 mt-0.5">{stat.label}</div>
               </div>
             ))}
           </div>
@@ -676,7 +676,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
                 <h2 className="text-2xl font-black text-white sm:text-3xl">{project.name}</h2>
                 <StatusBadge status={project.status} size="md" />
               </div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-gray-500">{project.tagline}</p>
+              <p className="text-sm font-semibold uppercase tracking-wider text-gray-400">{project.tagline}</p>
             </div>
           </div>
 
@@ -688,14 +688,14 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             {project.stats.map((stat) => (
               <div key={stat.label} className="rounded-2xl border border-white/[0.08] bg-white/[0.04] p-5 text-center">
                 <div className="text-2xl font-black text-white">{stat.value}</div>
-                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-500 mt-1">{stat.label}</div>
+                <div className="text-[10px] font-bold uppercase tracking-wider text-gray-400 mt-1">{stat.label}</div>
               </div>
             ))}
           </div>
 
           {/* Features */}
           <div className="mb-8">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Key Features</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Key Features</h4>
             <div className="grid grid-cols-2 gap-2.5">
               {project.features.map((feature) => (
                 <div key={feature} className="flex items-center gap-2.5 rounded-xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 transition-colors hover:border-white/[0.1]">
@@ -708,7 +708,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
           {/* Tech */}
           <div className="mb-8">
-            <h4 className="text-xs font-bold uppercase tracking-widest text-gray-500 mb-4">Tech Stack</h4>
+            <h4 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-4">Tech Stack</h4>
             <div className="flex flex-wrap gap-2">
               {project.tech.map((t) => (
                 <span key={t} className="rounded-xl border border-white/[0.1] bg-white/[0.06] px-4 py-2 text-sm font-semibold text-gray-300">
@@ -898,7 +898,7 @@ export default function ShowcasePage() {
               ].map((stat) => (
                 <div key={stat.label} className="text-center">
                   <div className="text-3xl font-black text-white sm:text-4xl"><AnimatedCounter value={stat.value} /></div>
-                  <div className="text-xs font-bold uppercase tracking-widest text-gray-500 mt-1">{stat.label}</div>
+                  <div className="text-xs font-bold uppercase tracking-widest text-gray-400 mt-1">{stat.label}</div>
                 </div>
               ))}
             </motion.div>
@@ -998,7 +998,7 @@ export default function ShowcasePage() {
                   >
                     <cat.icon className="h-4 w-4" />
                     {cat.label}
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-white/[0.06] text-gray-500'}`}>
+                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${isActive ? 'bg-white/20 text-white' : 'bg-white/[0.06] text-gray-400'}`}>
                       {count}
                     </span>
                   </button>
@@ -1063,7 +1063,7 @@ export default function ShowcasePage() {
                   <item.icon className="h-7 w-7 text-white" />
                 </div>
                 <h3 className="text-base font-bold text-white">{item.label}</h3>
-                <p className="mt-1.5 text-xs font-medium text-gray-500">{item.desc}</p>
+                <p className="mt-1.5 text-xs font-medium text-gray-400">{item.desc}</p>
               </motion.div>
             ))}
           </div>
@@ -1124,7 +1124,7 @@ export default function ShowcasePage() {
                   </Link>
                 </div>
 
-                <p className="mt-8 text-sm text-gray-500">
+                <p className="mt-8 text-sm text-gray-400">
                   Access is by invitation &bull; Walkthroughs on request &bull; Support in English and Arabic
                 </p>
               </motion.div>

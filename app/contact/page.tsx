@@ -185,7 +185,7 @@ function ContactMethods() {
                                     {method.detail}
                                 </p>
 
-                                <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-400 transition-all group-hover:gap-3 group-hover:text-red-600">
+                                <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-600 transition-all group-hover:gap-3 group-hover:text-red-600">
                                     <span>Contact now</span>
                                     <ArrowRight className="h-4 w-4" />
                                 </div>

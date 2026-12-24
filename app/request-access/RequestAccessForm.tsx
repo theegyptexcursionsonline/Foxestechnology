@@ -258,6 +258,26 @@ export function RequestAccessForm({ solution, source, locale = "en" }: RequestAc
     if (done) doneHeading.current?.focus();
   }, [done]);
 
+  // ?lang=ar sends the whole page in Arabic, but the document itself stays the one the root
+  // layout wrote, `<html lang="en">` with no direction (24 Dec 2026). A screen reader then
+  // reads Arabic with an English voice and the document's own direction is still left to
+  // right. The /ar/* pages already correct this (components/operators/RTLProvider.tsx); do
+  // the same here, and put the document back as it was when the visitor leaves.
+  useEffect(() => {
+    if (!isAr) return;
+    const html = document.documentElement;
+    const previousLang = html.getAttribute("lang");
+    const previousDir = html.getAttribute("dir");
+    html.setAttribute("lang", "ar");
+    html.setAttribute("dir", "rtl");
+    return () => {
+      if (previousLang) html.setAttribute("lang", previousLang);
+      else html.setAttribute("lang", "en");
+      if (previousDir) html.setAttribute("dir", previousDir);
+      else html.removeAttribute("dir");
+    };
+  }, [isAr]);
+
   // The first step arrives as HTML, so a visitor can type before this script runs. Take what is
   // already in the fields, or "Continue" would ask for a name the field is showing.
   const formRef = useRef<HTMLFormElement>(null);

@@ -286,7 +286,12 @@ export default function LeadForm({
                 placeholder={copy.fields.whatsappPlaceholder}
                 autoComplete="tel"
                 required
-                pattern="[+\d\s\-()]{7,25}"
+                // The browser compiles `pattern` with the `v` flag, where `(` and `)` inside a
+                // character class must be escaped. Unescaped, Chrome threw a SyntaxError out of
+                // every checkValidity() call on this form — on each operator and solution landing
+                // page, English and Arabic, at 1440 and 390 (24 Dec 2026) — so the browser's own
+                // check on the number never ran. Escaped, it compiles under both `u` and `v`.
+                pattern="[+\d\s\-\(\)]{7,25}"
                 inputMode="tel"
                 className={fieldClasses}
                 dir="ltr"

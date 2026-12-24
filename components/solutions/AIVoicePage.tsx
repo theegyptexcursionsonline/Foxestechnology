@@ -539,7 +539,7 @@ function MockupShell({ title, badge, children }: { title: string; badge?: string
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/70 px-5 py-3">
           <span className="text-[12px] font-semibold tracking-[-0.01em] text-slate-700">{title}</span>
           {badge && (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-emerald-600">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-emerald-700">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />

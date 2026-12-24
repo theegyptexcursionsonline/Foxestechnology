@@ -171,10 +171,10 @@ export default function CookiePolicy() {
                   Most web browsers allow you to control cookies through their settings:
                 </p>
                 <ul className="list-disc list-inside text-gray-600 space-y-1 ml-4">
-                  <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Google Chrome</a></li>
-                  <li><a href="https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Mozilla Firefox</a></li>
-                  <li><a href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Safari</a></li>
-                  <li><a href="https://support.microsoft.com/en-us/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Microsoft Edge</a></li>
+                  <li><a href="https://support.google.com/chrome/answer/95647" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Google Chrome</a></li>
+                  <li><a href="https://support.mozilla.org/en-US/kb/cookies-information-websites-store-on-your-computer" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Mozilla Firefox</a></li>
+                  <li><a href="https://support.apple.com/guide/safari/manage-cookies-sfri11471/mac" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Safari</a></li>
+                  <li><a href="https://support.microsoft.com/en-us/microsoft-edge/delete-cookies-in-microsoft-edge-63947406-40ac-c3b8-57b9-2a946a29ae09" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Microsoft Edge</a></li>
                 </ul>
               </div>
 
@@ -184,9 +184,9 @@ export default function CookiePolicy() {
                   You can opt out of targeted advertising through:
                 </p>
                 <ul className="list-disc list-inside text-gray-600 space-y-1 ml-4">
-                  <li><a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Network Advertising Initiative</a></li>
-                  <li><a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Digital Advertising Alliance</a></li>
-                  <li><a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">Google Analytics Opt-out</a></li>
+                  <li><a href="https://optout.networkadvertising.org/" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Network Advertising Initiative</a></li>
+                  <li><a href="https://optout.aboutads.info/" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Digital Advertising Alliance</a></li>
+                  <li><a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener noreferrer" className="text-red-700 hover:underline">Google Analytics Opt-out</a></li>
                 </ul>
               </div>
             </div>
@@ -220,7 +220,7 @@ export default function CookiePolicy() {
             </p>
             <div className="bg-gray-50 rounded-lg p-6">
               <p className="text-gray-900 font-semibold mb-2">Foxes Technology</p>
-              <p className="text-gray-600">Email: <a href="mailto:privacy@foxestechnology.com" className="text-red-600 hover:underline">privacy@foxestechnology.com</a></p>
+              <p className="text-gray-600">Email: <a href="mailto:privacy@foxestechnology.com" className="text-red-700 hover:underline">privacy@foxestechnology.com</a></p>
               <p className="text-gray-600">Phone: +20 2 1234 5678</p>
               <p className="text-gray-600 mt-2">
                 Or visit our <Link href="/contact" className="text-red-600 hover:underline font-semibold">Contact Page</Link>

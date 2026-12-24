@@ -315,7 +315,7 @@ function ApplyPageContent() {
 
                                     <p className="mt-4 text-center text-sm text-slate-500">
                                         By submitting this form, you agree to our{' '}
-                                        <Link href="/privacy" className="font-semibold text-red-600 hover:text-red-700">
+                                        <Link href="/privacy-policy" className="font-semibold text-red-600 hover:text-red-700">
                                             Privacy Policy
                                         </Link>
                                     </p>
