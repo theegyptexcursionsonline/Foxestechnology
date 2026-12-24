@@ -120,7 +120,7 @@ export function mountScene(host: HTMLElement, options: MountOptions): Mounted {
   if (!why && typeof IntersectionObserver !== "undefined") {
     let asked = false;
     const sight = new IntersectionObserver((entries) => {
-      seen = entries[entries.length - 1].isIntersecting; if (!seen) { rest(); return; }
+      seen = entries[entries.length - 1]!.isIntersecting; if (!seen) { rest(); return; }
       if (!asked) { asked = true; stopWaiting = whenQuiet(() => void start()); } else ask();
     }, { rootMargin: "120px 0px" });
     sight.observe(host); stopWaiting = () => {}; const stop = () => { sight.disconnect(); stopWaiting(); };

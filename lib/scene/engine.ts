@@ -22,7 +22,7 @@ export const smooth = (lo: number, hi: number, v: number) => { const t = clamp((
 
 export function multiply(a: Mat4, b: Mat4): Mat4 {
   const o = new Float32Array(16);
-  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r]! * b[c * 4]! + a[4 + r]! * b[c * 4 + 1]! + a[8 + r]! * b[c * 4 + 2]! + a[12 + r]! * b[c * 4 + 3]!;
   return o;
 }
 export function perspective(fov: number, aspect: number, near: number, far: number): Mat4 {
@@ -45,10 +45,10 @@ export function place(p: Vec3 = [0, 0, 0], ry = 0, s: number | Vec3 = 1, rx = 0,
     (-cy * nz + ny * nx * cz) * sy, cx * cz * sy, (ny * nz + cy * nx * cz) * sy, 0,
     ny * cx * sz, -nx * sz, cy * cx * sz, 0, p[0], p[1], p[2], 1]);
 }
-const point = (m: Mat4, p: Vec3): Vec3 => [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]];
+const point = (m: Mat4, p: Vec3): Vec3 => [m[0]! * p[0] + m[4]! * p[1] + m[8]! * p[2] + m[12]!, m[1]! * p[0] + m[5]! * p[1] + m[9]! * p[2] + m[13]!, m[2]! * p[0] + m[6]! * p[1] + m[10]! * p[2] + m[14]!];
 /** Normals under uneven scaling need the cofactor matrix, not the matrix itself. */
 function direction(m: Mat4, n: Vec3): Vec3 {
-  const a: Vec3 = [m[0], m[1], m[2]], b: Vec3 = [m[4], m[5], m[6]], c: Vec3 = [m[8], m[9], m[10]];
+  const a: Vec3 = [m[0]!, m[1]!, m[2]!], b: Vec3 = [m[4]!, m[5]!, m[6]!], c: Vec3 = [m[8]!, m[9]!, m[10]!];
   return normalize(add(add(scale(cross(b, c), n[0]), scale(cross(c, a), n[1])), scale(cross(a, b), n[2])));
 }
 
@@ -94,8 +94,8 @@ export class Shape {
   /** Turns a profile of [radius, height] points about the Y axis. `hue` may colour each side. */
   lathe(profile: Array<[number, number]>, sides = 24, hue?: (side: number, row: number) => number) {
     for (let r = 0; r < profile.length - 1; r++) {
-      const slope = (k: number): Vec3 => { const a = profile[Math.max(0, k - 1)], b = profile[Math.min(profile.length - 1, k + 1)]; return [b[1] - a[1], -(b[0] - a[0]), 0]; };
-      const [r0, y0] = profile[r], [r1, y1] = profile[r + 1]; const n0 = slope(r), n1 = slope(r + 1);
+      const slope = (k: number): Vec3 => { const a = profile[Math.max(0, k - 1)], b = profile[Math.min(profile.length - 1, k + 1)]; return [b![1] - a![1], -(b![0] - a![0]), 0]; };
+      const [r0, y0] = profile[r]!, [r1, y1] = profile[r + 1]!; const n0 = slope(r), n1 = slope(r + 1);
       for (let i = 0; i < sides; i++) {
         const c = hue?.(i, r); const a = (i / sides) * Math.PI * 2, b = ((i + 1) / sides) * Math.PI * 2;
         const v = (rad: number, y: number, t: number, n: Vec3) => this.vertex([Math.sin(t) * rad, y, Math.cos(t) * rad], normalize([Math.sin(t) * n[0], n[1], Math.cos(t) * n[0]]), c);
@@ -112,29 +112,29 @@ export class Shape {
     const e: Array<[number, number]> = [];
     ([[1, 1, 0], [-1, 1, 1], [-1, -1, 2], [1, -1, 3]] as const).forEach(([sx, sy, q]) => { for (let i = 0; i <= steps; i++) { const a = ((q + i / steps) * Math.PI) / 2; e.push([sx * (w / 2 - radius) + Math.cos(a) * radius, sy * (h / 2 - radius) + Math.sin(a) * radius]); } });
     const z = depth / 2;
-    e.forEach((p, i) => { const q = e[(i + 1) % e.length]; this.tri([0, 0, z], [p[0], p[1], z], [q[0], q[1], z]).tri([0, 0, -z], [q[0], q[1], -z], [p[0], p[1], -z]).quad([p[0], p[1], z], [p[0], p[1], -z], [q[0], q[1], -z], [q[0], q[1], z]); });
+    e.forEach((p, i) => { const q = e[(i + 1) % e.length]; this.tri([0, 0, z], [p[0], p[1], z], [q![0], q![1], z]).tri([0, 0, -z], [q![0], q![1], -z], [p[0], p[1], -z]).quad([p[0], p[1], z], [p[0], p[1], -z], [q![0], q![1], -z], [q![0], q![1], z]); });
     return this;
   }
   /** A round tube through the points. */
   tube(path: Vec3[], r: number, sides = 6) {
     const rings = path.map((p, i) => {
-      const d = normalize(sub(path[Math.min(path.length - 1, i + 1)], path[Math.max(0, i - 1)])); const u = normalize(cross(Math.abs(d[1]) > .95 ? [1, 0, 0] : [0, 1, 0], d)), v = cross(d, u);
+      const d = normalize(sub(path[Math.min(path.length - 1, i + 1)]!, path[Math.max(0, i - 1)]!)); const u = normalize(cross(Math.abs(d[1]) > .95 ? [1, 0, 0] : [0, 1, 0], d)), v = cross(d, u);
       return Array.from({ length: sides + 1 }, (_, k) => { const a = (k / sides) * Math.PI * 2; const n = add(scale(u, Math.cos(a)), scale(v, Math.sin(a))); return { p: add(p, scale(n, r)), n }; });
     });
-    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < sides; k++) { const a = rings[i][k], b = rings[i][k + 1], c = rings[i + 1][k + 1], d = rings[i + 1][k]; for (const v of [a, b, c, a, c, d]) this.vertex(v.p, v.n); }
+    for (let i = 0; i < rings.length - 1; i++) for (let k = 0; k < sides; k++) { const a = rings[i]![k], b = rings[i]![k + 1], c = rings[i + 1]![k + 1], d = rings[i + 1]![k]; for (const v of [a, b, c, a, c, d]) this.vertex(v!.p, v!.n); }
     return this;
   }
   /** Ground from a height function over a grid the caller lays out, with smooth normals. */
   ground(nu: number, nv: number, at: (u: number, v: number) => [number, number], height: (x: number, z: number) => number, hue: (x: number, z: number, y: number) => number, eps = .02) {
     const make = (u: number, v: number) => { const [x, z] = at(u / nu, v / nv); const y = height(x, z); const n = normalize([height(x - eps, z) - height(x + eps, z), 2 * eps, height(x, z - eps) - height(x, z + eps)]); return { p: [x, y, z] as Vec3, n, c: hue(x, z, y) }; };
     let last = Array.from({ length: nv + 1 }, (_, v) => make(0, v));
-    for (let u = 1; u <= nu; u++) { const row = Array.from({ length: nv + 1 }, (_, v) => make(u, v)); for (let v = 0; v < nv; v++) for (const k of [last[v], row[v], row[v + 1], last[v], row[v + 1], last[v + 1]]) this.vertex(k.p, k.n, k.c); last = row; }
+    for (let u = 1; u <= nu; u++) { const row = Array.from({ length: nv + 1 }, (_, v) => make(u, v)); for (let v = 0; v < nv; v++) for (const k of [last[v], row[v], row[v + 1], last[v], row[v + 1], last[v + 1]]) this.vertex(k!.p, k!.n, k!.c); last = row; }
     return this;
   }
   get triangles() { return this.data.length / 30; }
   pack(): ArrayBuffer {
     const n = this.data.length / 10, out = new ArrayBuffer(n * STRIDE), v = new DataView(out);
-    for (let i = 0; i < n; i++) { const o = i * STRIDE, d = i * 10; for (let k = 0; k < 3; k++) { v.setFloat32(o + k * 4, this.data[d + k], true); v.setInt8(o + 12 + k, Math.round(this.data[d + 3 + k] * 127)); } for (let k = 0; k < 4; k++) v.setUint8(o + 16 + k, this.data[d + 6 + k]); }
+    for (let i = 0; i < n; i++) { const o = i * STRIDE, d = i * 10; for (let k = 0; k < 3; k++) { v.setFloat32(o + k * 4, this.data[d + k]!, true); v.setInt8(o + 12 + k, Math.round(this.data[d + 3 + k]! * 127)); } for (let k = 0; k < 4; k++) v.setUint8(o + 16 + k, this.data[d + 6 + k]!); }
     return out;
   }
 }
@@ -201,17 +201,17 @@ export class Renderer {
     [this.main, this.dark, this.dots] = this.link([[fill(VERTEX), fill(FRAGMENT)], [SHADOW_VERTEX, SHADOW_FRAGMENT], [SPARK_VERTEX, SPARK_FRAGMENT]]);
     this.depth = gl.createTexture()!; gl.bindTexture(gl.TEXTURE_2D, this.depth);
     gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, this.size, this.size);
-    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+    for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE]]) gl.texParameteri(gl.TEXTURE_2D, k!, v!);
     this.frame = gl.createFramebuffer()!; gl.bindFramebuffer(gl.FRAMEBUFFER, this.frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, this.depth, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.sparkVao = gl.createVertexArray()!; this.sparkBuffer = gl.createBuffer()!; gl.bindVertexArray(this.sparkVao); gl.bindBuffer(gl.ARRAY_BUFFER, this.sparkBuffer);
     gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.bindVertexArray(null);
   }
 
-  private link(sources: Array<[string, string]>): WebGLProgram[] {
+  private link(sources: Array<[string, string]>) {
     const gl = this.gl;
     const made = sources.map(([v, f]) => { const p = gl.createProgram()!; const shaders = ([[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]] as const).map(([type, text]) => { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); return s; }); return { p, shaders }; });
     for (const { p } of made) gl.linkProgram(p);
-    this.pending = made; return made.map(({ p }) => p);
+    this.pending = made; return made.map(({ p }) => p) as [WebGLProgram, WebGLProgram, WebGLProgram];
   }
   private pending: Array<{ p: WebGLProgram; shaders: WebGLShader[] }> = [];
   /** Shaders are all sent first and only asked about once finished, so the page never waits on the compiler. */
@@ -233,7 +233,7 @@ export class Renderer {
 
   /** Where a world point lands on the canvas, 0–1 from the top left; `front` is false behind the camera. */
   project(p: Vec3, aspect: number) {
-    const m = this.matrix(aspect); const w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; const q = point(m, p);
+    const m = this.matrix(aspect); const w = m[3]! * p[0] + m[7]! * p[1] + m[11]! * p[2] + m[15]!; const q = point(m, p);
     return { x: (q[0] / w) * .5 + .5, y: .5 - (q[1] / w) * .5, front: w > 0 };
   }
   private matrix(aspect: number) { const { eye, at, fov } = this.camera; const d = Math.hypot(...sub(eye, at)); return multiply(perspective(fov, aspect, d / 60, d * 12), lookAt(eye, at)); }
