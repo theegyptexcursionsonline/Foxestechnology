@@ -192,8 +192,3 @@ mark {
 .scrollbar-hide::-webkit-scrollbar {
   display: none;  /* Chrome, Safari, Opera */
 }
-/* A soft change when a link loads a whole new page of this site. Browsers without it change page as before. */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; }
-}

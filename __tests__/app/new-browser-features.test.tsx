@@ -26,10 +26,8 @@ describe('newer browser features', () => {
     for (const box of boxes) expect(box).toContain('overflow-clip');
     expect(read('app/coming-soon/page.tsx')).toContain('overflow-x-hidden overflow-x-clip');
   });
-  it('changes pages softly, and not for reduced motion', () => expect(read('app/globals.css')).toMatch(/@media \(prefers-reduced-motion: no-preference\) \{\s*@view-transition \{ navigation: auto; \}/));
   it('fetches only the request-access page ahead, and never runs it', () => {
     const rules = JSON.parse(/<script type="speculationrules">(.*?)<\/script>/.exec(renderToString(<ComingSoonPage />))![1]);
     expect(rules).toEqual({ prefetch: [{ where: { href_matches: '/request-access*' }, eagerness: 'moderate' }] });
   });
-  it('offers AVIF first and WebP second', () => expect(read('next.config.ts')).toMatch(/images: \{[^}]*?formats: \['image\/avif', 'image\/webp'\]/));
 });

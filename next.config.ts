@@ -16,8 +16,6 @@ const nextConfig = {
   },
 
  images: {
-  // AVIF first (about a fifth smaller than WebP), then WebP, then the original.
-  formats: ['image/avif', 'image/webp'],
   remotePatterns: [
     {
       protocol: 'https',
