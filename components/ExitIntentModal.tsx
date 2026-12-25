@@ -32,6 +32,13 @@ export default function ExitIntentModal({ isOpen, onClose, onEmailSubmit }: Exit
     };
   }, [isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   // Confirm only once the lead endpoint has recorded the email.
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -73,7 +80,7 @@ export default function ExitIntentModal({ isOpen, onClose, onEmailSubmit }: Exit
           />
 
           {/* Modal */}
-          <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
+          <div role="dialog" aria-modal="true" aria-label="Before you go" className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
             <motion.div
               initial={{ opacity: 0, scale: 0.9, y: 50 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}

@@ -633,6 +633,9 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Project details"
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
     >
       <motion.div
@@ -657,7 +660,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         <div className={`absolute -top-20 -right-20 h-40 w-40 rounded-full bg-gradient-to-br ${project.gradient} opacity-10 blur-[80px]`} />
 
         {/* Close */}
-        <button onClick={onClose} className="absolute right-4 top-5 z-10 rounded-xl bg-white/10 p-2 text-gray-400 transition-all hover:bg-white/20 hover:text-white">
+        <button onClick={onClose} aria-label="Close" className="absolute right-4 top-5 z-10 rounded-xl bg-white/10 p-2 text-gray-400 transition-all hover:bg-white/20 hover:text-white">
           <X className="h-5 w-5" />
         </button>
 

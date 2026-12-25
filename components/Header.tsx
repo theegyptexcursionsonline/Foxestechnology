@@ -52,15 +52,16 @@ export default function Header() {
         e.preventDefault();
         setIsSearchOpen(true);
       }
-      // ESC to close search
-      if (e.key === 'Escape' && isSearchOpen) {
+      // ESC closes whichever of the two is open
+      if (e.key === 'Escape') {
         setIsSearchOpen(false);
+        setIsMobileMenuOpen(false);
       }
     };
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSearchOpen]);
+  }, []);
 
   const navLinks = [
     { href: '/features', label: 'Features' },
@@ -149,6 +150,7 @@ export default function Header() {
               }`}
               style={onLightTop ? undefined : { textShadow: '0 1px 5px rgba(0, 0, 0, 0.5)' }}
               aria-label="Toggle menu"
+              aria-expanded={isMobileMenuOpen}
             >
               {isMobileMenuOpen ? (
                 <X className="h-6 w-6" />
@@ -168,6 +170,9 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search"
             className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 sm:pt-24"
           >
             {/* Backdrop */}
@@ -232,7 +237,7 @@ export default function Header() {
                         <span>to select</span>
                       </span>
                     </div>
-                    <div className="flex items-center gap-1.5 text-gray-400">
+                    <div className="flex items-center gap-1.5 text-gray-600">
                       <span>Powered by</span>
                       <span className="font-semibold text-blue-600">Algolia</span>
                     </div>
@@ -252,6 +257,9 @@ export default function Header() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
             className="fixed inset-0 z-40 lg:hidden"
           >
             {/* Backdrop */}
