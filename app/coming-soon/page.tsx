@@ -321,10 +321,10 @@ export default function ComingSoonPage() {
             <Image src="/foxes1.png" alt="" width={26} height={26} className="size-6 object-contain" />
             <span style={serif} className="text-sm tracking-wide text-amber-50/70">Foxes Technology</span>
           </div>
-          <div style={mono} className="flex gap-7 text-[11px] uppercase tracking-[0.22em] text-amber-50/40">
+          <div style={mono} className="flex gap-7 text-[11px] uppercase tracking-[0.22em] text-amber-50/60">
             <a href="/request-access?source=foxestechnology" className="transition-colors hover:text-amber-100">Request access</a>
           </div>
-          <span className="text-[11px] text-amber-50/30">© 2026 Foxes Technology · Egypt · GCC · MENA</span>
+          <span className="text-[11px] text-amber-50/60">© 2026 Foxes Technology · Egypt · GCC · MENA</span>
         </div>
       </footer>
     </div>

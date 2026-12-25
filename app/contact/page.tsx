@@ -4,6 +4,9 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin, Building, ArrowRight, Send, CheckCircle, Clock, Users, MessageSquare } from 'lucide-react';
+import SignupTrap from '@/components/SignupTrap';
+import { prepareEmailSignup } from '@/lib/priority-list';
+import { useMessageForm } from '@/lib/use-message-form';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 const BRAND_HOVER_PRIMARY = "hover:bg-red-700";
@@ -208,25 +211,17 @@ function ContactFormAndInfo() {
         company: '',
         message: ''
     });
-    const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+    const { status, error, send } = useMessageForm('contact');
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setStatus('loading');
-        
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000));
-        setStatus('success');
-        
-        // Reset form
-        setTimeout(() => {
-            setStatus('idle');
-            setFormData({ firstName: '', lastName: '', email: '', phone: '', company: '', message: '' });
-        }, 3000);
+        const { firstName, lastName, ...rest } = formData;
+        const sent = await send(e.currentTarget, { name: `${firstName} ${lastName}`, ...rest });
+        if (sent) setFormData({ firstName: '', lastName: '', email: '', phone: '', company: '', message: '' });
     };
 
     return (
@@ -246,11 +241,11 @@ function ContactFormAndInfo() {
                                 Send Us a Message
                             </h2>
                             <p className="mt-4 text-lg text-slate-600">
-                                Fill out the form below and we&apos;ll get back to you within 24 hours.
+                                Fill out the form below and we will reply by email.
                             </p>
                         </div>
 
-                        <form onSubmit={handleSubmit} className="space-y-6">
+                        <form onSubmit={handleSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} className="relative space-y-6" method="post">
                             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                                 <div>
                                     <label htmlFor="firstName" className="block text-sm font-bold text-slate-900">
@@ -346,37 +341,21 @@ function ContactFormAndInfo() {
                                 />
                             </div>
 
-                            <motion.button
+                            <SignupTrap />
+                            {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
+                            {status === 'sent' && (
+                                <p role="status" className="flex items-center gap-2 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">
+                                    <CheckCircle className="h-5 w-5 shrink-0" /> Your message is with our team. We will reply by email.
+                                </p>
+                            )}
+                            <button
                                 type="submit"
-                                disabled={status === 'loading' || status === 'success'}
-                                whileHover={{ scale: status === 'idle' ? 1.02 : 1 }}
-                                whileTap={{ scale: status === 'idle' ? 0.98 : 1 }}
-                                className={`group relative inline-flex w-full items-center justify-center gap-3 overflow-hidden rounded-xl px-8 py-4 text-lg font-bold text-white shadow-lg transition-all sm:w-auto ${
-                                    status === 'success' 
-                                        ? 'bg-green-600 hover:bg-green-600' 
-                                        : `${BRAND_COLOR_PRIMARY} ${BRAND_HOVER_PRIMARY}`
-                                } disabled:opacity-50`}
+                                disabled={status === 'sending'}
+                                className={`group inline-flex w-full items-center justify-center gap-3 rounded-xl px-8 py-4 text-lg font-bold text-white shadow-lg transition-all sm:w-auto ${BRAND_COLOR_PRIMARY} ${BRAND_HOVER_PRIMARY} disabled:opacity-60`}
                             >
-                                {status === 'loading' && (
-                                    <>
-                                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent"></div>
-                                        <span>Sending...</span>
-                                    </>
-                                )}
-                                {status === 'success' && (
-                                    <>
-                                        <CheckCircle className="h-5 w-5" />
-                                        <span>Message Sent!</span>
-                                    </>
-                                )}
-                                {status === 'idle' && (
-                                    <>
-                                        <span>Send Message</span>
-                                        <Send className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-                                    </>
-                                )}
-                                {status === 'error' && <span>Try Again</span>}
-                            </motion.button>
+                                {status === 'sending' ? 'Sending…' : 'Send Message'}
+                                <Send className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                            </button>
                         </form>
                     </motion.div>
 
@@ -432,10 +411,10 @@ function ContactFormAndInfo() {
                             <div className="rounded-2xl border-2 border-slate-200 bg-white p-8 shadow-lg">
                                 <div className="flex items-center gap-3 mb-4">
                                     <CheckCircle className={`h-6 w-6 ${BRAND_TEXT_PRIMARY}`} />
-                                    <h3 className="text-xl font-bold text-slate-900">Quick Response</h3>
+                                    <h3 className="text-xl font-bold text-slate-900">Every message is read</h3>
                                 </div>
                                 <p className="text-base text-slate-600">
-                                    We guarantee a response to all Egyptian tourism operators within 24 hours during business days.
+                                    Messages go to our team in Cairo, and we reply by email in English or Arabic.
                                 </p>
                             </div>
                         </div>

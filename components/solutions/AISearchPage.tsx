@@ -791,9 +791,10 @@ function ZeroResultRescueMockup() {
           <span className="flex-1 text-[11.5px] text-slate-500">
             {ar ? 'اسأل سؤالًا آخر' : 'Ask a follow-up question'}
           </span>
-          <button className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-600 text-white transition hover:bg-rose-700">
+          {/* Part of the picture of a conversation, not a control. */}
+          <span aria-hidden="true" className="flex h-7 w-7 items-center justify-center rounded-full bg-rose-600 text-white">
             <Send className="h-3.5 w-3.5" strokeWidth={2.2} />
-          </button>
+          </span>
         </div>
       </div>
 

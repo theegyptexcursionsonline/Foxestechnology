@@ -2,9 +2,12 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowLeft, Briefcase, Mail, Phone, User, FileText, Upload, Send, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Briefcase, Mail, Phone, User, FileText, Link as LinkIcon, Send, CheckCircle } from 'lucide-react';
 import { useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
+import SignupTrap from '@/components/SignupTrap';
+import { prepareEmailSignup } from '@/lib/priority-list';
+import { useMessageForm } from '@/lib/use-message-form';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 
@@ -17,13 +20,13 @@ function ApplyPageContent() {
         email: '',
         phone: '',
         linkedin: '',
-        resume: null as File | null,
+        cv: '',
         coverLetter: ''
     });
 
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [isSubmitted, setIsSubmitted] = useState(false);
-    const [fileName, setFileName] = useState('');
+    const { status, error, send } = useMessageForm('careers');
+    const isSubmitting = status === 'sending';
+    const isSubmitted = status === 'sent';
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
@@ -33,40 +36,13 @@ function ApplyPageContent() {
         }));
     };
 
-    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0] || null;
-        setFormData(prev => ({
-            ...prev,
-            resume: file
-        }));
-        setFileName(file?.name || '');
-    };
-
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setIsSubmitting(true);
-
-        // Simulate API call
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        setIsSubmitting(false);
-        setIsSubmitted(true);
-
-        // Reset form after showing success message
-        setTimeout(() => {
-            setFormData({
-                name: '',
-                email: '',
-                phone: '',
-                linkedin: '',
-                resume: null,
-                coverLetter: ''
-            });
-            setFileName('');
-        }, 3000);
+        const { coverLetter, ...fields } = formData;
+        await send(e.currentTarget, { ...fields, position: positionTitle, message: coverLetter });
     };
 
-    const isFormValid = formData.name && formData.email && formData.phone && formData.resume;
+    const isFormValid = formData.name && formData.email && formData.phone && formData.cv;
 
     return (
         <main className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-slate-50">
@@ -94,7 +70,7 @@ function ApplyPageContent() {
                     >
                         <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-5 py-2.5">
                             <Briefcase className="h-4 w-4 text-red-600" />
-                            <span className="text-sm font-bold text-red-600">Job Application</span>
+                            <span className="text-sm font-bold text-red-700">Job Application</span>
                         </div>
 
                         <h1 className="text-3xl font-black text-slate-900 sm:text-4xl lg:text-5xl">
@@ -105,7 +81,7 @@ function ApplyPageContent() {
                         </h1>
 
                         <p className="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
-                            We&apos;re excited to learn more about you! Fill out the form below and we&apos;ll get back to you soon.
+                            We&apos;re excited to learn more about you! Fill out the form below and we will reply by email.
                         </p>
                     </motion.div>
 
@@ -134,7 +110,7 @@ function ApplyPageContent() {
                                     Application Submitted Successfully!
                                 </h2>
                                 <p className="mt-4 text-slate-600">
-                                    Thank you for applying! Our team will review your application and get back to you within 5-7 business days.
+                                    Thank you for applying! Your application is with our team. We will reply by email.
                                 </p>
                                 <Link href="/careers">
                                     <motion.button
@@ -148,7 +124,7 @@ function ApplyPageContent() {
                                 </Link>
                             </motion.div>
                         ) : (
-                            <form onSubmit={handleSubmit} className="space-y-6">
+                            <form onSubmit={handleSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} className="relative space-y-6" method="post">
                                 <div className="rounded-2xl border-2 border-slate-200 bg-white p-8 shadow-xl">
                                     {/* Full Name */}
                                     <div>
@@ -221,37 +197,26 @@ function ApplyPageContent() {
                                         />
                                     </div>
 
-                                    {/* Resume Upload */}
+                                    {/* CV: a link, because this form cannot carry a file. */}
                                     <div className="mt-6">
-                                        <label htmlFor="resume" className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                                            <Upload className="h-4 w-4 text-red-600" />
-                                            Resume / CV *
+                                        <label htmlFor="cv" className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                                            <LinkIcon className="h-4 w-4 text-red-600" />
+                                            Link to your CV *
                                         </label>
-                                        <div className="mt-2">
-                                            <label
-                                                htmlFor="resume"
-                                                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-slate-600 transition-all hover:border-red-500 hover:bg-red-50"
-                                            >
-                                                <Upload className="h-5 w-5" />
-                                                <span className="font-semibold">
-                                                    {fileName || 'Click to upload your resume (PDF, DOC, DOCX)'}
-                                                </span>
-                                            </label>
-                                            <input
-                                                type="file"
-                                                id="resume"
-                                                name="resume"
-                                                onChange={handleFileChange}
-                                                accept=".pdf,.doc,.docx"
-                                                required
-                                                className="hidden"
-                                            />
-                                            {fileName && (
-                                                <p className="mt-2 text-sm text-green-600">
-                                                    Selected: {fileName}
-                                                </p>
-                                            )}
-                                        </div>
+                                        <input
+                                            type="url"
+                                            id="cv"
+                                            name="cv"
+                                            value={formData.cv}
+                                            onChange={handleInputChange}
+                                            required
+                                            aria-describedby="cv-note"
+                                            className="mt-2 w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-slate-900 transition-colors focus:border-red-500 focus:outline-none"
+                                            placeholder="https://"
+                                        />
+                                        <p id="cv-note" className="mt-2 text-sm text-slate-600">
+                                            For example a shared document that anyone with the link can open.
+                                        </p>
                                     </div>
 
                                     {/* Cover Letter */}
@@ -269,6 +234,11 @@ function ApplyPageContent() {
                                             className="mt-2 w-full rounded-xl border-2 border-slate-200 px-4 py-3 text-slate-900 transition-colors focus:border-red-500 focus:outline-none"
                                             placeholder="Tell us why you're a great fit for this position..."
                                         />
+                                    </div>
+
+                                    <div className="mt-6 space-y-4">
+                                        <SignupTrap />
+                                        {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
                                     </div>
 
                                     {/* Submit Button */}
@@ -336,7 +306,7 @@ function ApplyPageContent() {
                             <ul className="mt-4 space-y-2 text-sm text-slate-600">
                                 <li className="flex items-start gap-2">
                                     <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />
-                                    <span>Our team will review your application within 5-7 business days</span>
+                                    <span>Our team reads your application and replies by email</span>
                                 </li>
                                 <li className="flex items-start gap-2">
                                     <CheckCircle className="mt-0.5 h-4 w-4 flex-shrink-0 text-blue-600" />

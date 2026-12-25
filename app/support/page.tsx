@@ -2,8 +2,11 @@
 
 import { motion } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, MessageCircle, Mail, Phone, Clock, HelpCircle, Search, BookOpen, Video, Users, Headphones, FileText } from 'lucide-react';
+import { ArrowRight, MessageCircle, Mail, Phone, HelpCircle, Search, BookOpen, Rocket, LayoutGrid, Headphones, FileText } from 'lucide-react';
 import { useState } from 'react';
+import SignupTrap from '@/components/SignupTrap';
+import { prepareEmailSignup } from '@/lib/priority-list';
+import { useMessageForm } from '@/lib/use-message-form';
 
 const BRAND_COLOR_PRIMARY = "bg-red-600";
 const BRAND_HOVER_PRIMARY = "hover:bg-red-700";
@@ -16,7 +19,6 @@ export default function SupportPage() {
             <ContactOptions />
             <FAQSection />
             <SupportResources />
-            <StatusSection />
             <ContactFormSection />
         </main>
     );
@@ -65,14 +67,13 @@ function SupportHero() {
                     </p>
 
                     <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-                        <motion.button
-                            whileHover={{ scale: 1.05 }}
-                            whileTap={{ scale: 0.98 }}
+                        <a
+                            href="#message"
                             className={`group inline-flex items-center gap-2 rounded-full ${BRAND_COLOR_PRIMARY} px-8 py-4 text-base font-bold text-white shadow-lg transition-all ${BRAND_HOVER_PRIMARY}`}
                         >
                             <MessageCircle className="h-5 w-5" />
-                            <span>Start Live Chat</span>
-                        </motion.button>
+                            <span>Write to us</span>
+                        </a>
                         <Link href="/docs">
                             <motion.button
                                 whileHover={{ scale: 1.05 }}
@@ -95,11 +96,12 @@ function ContactOptions() {
     const options = [
         {
             icon: MessageCircle,
-            title: 'Live Chat',
-            description: 'Chat with our support team in real-time',
-            availability: 'From your dashboard',
+            title: 'Write to us',
+            description: 'Send a message from this page and we will reply by email',
+            availability: 'In English or Arabic',
             color: 'from-blue-500 to-blue-600',
-            action: 'Start Chat',
+            action: 'Go to the form',
+            href: '#message',
         },
         {
             icon: Mail,
@@ -108,27 +110,21 @@ function ContactOptions() {
             availability: 'support@foxestechnology.com',
             color: 'from-green-500 to-green-600',
             action: 'Send Email',
+            href: 'mailto:support@foxestechnology.com',
         },
         {
             icon: Phone,
-            title: 'Phone Support',
-            description: 'Speak directly with a support specialist',
-            availability: '+20 100 123 4567',
+            title: 'Phone',
+            description: 'Speak with our team in Cairo',
+            availability: '+20 115 385 5556',
             color: 'from-purple-500 to-purple-600',
             action: 'Call Now',
-        },
-        {
-            icon: Video,
-            title: 'Video Call',
-            description: 'Schedule a screen-sharing session with our team',
-            availability: 'Book a time slot',
-            color: 'from-orange-500 to-orange-600',
-            action: 'Schedule Call',
+            href: 'tel:+201153855556',
         },
     ];
 
     return (
-        <section className="relative -mt-16 z-20 pb-20">
+        <section className="relative z-20 pb-20 pt-20">
             <div className="mx-auto max-w-7xl px-6 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 30 }}
@@ -144,7 +140,7 @@ function ContactOptions() {
                     </p>
                 </motion.div>
 
-                <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+                <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                     {options.map((option, index) => (
                         <motion.div
                             key={index}
@@ -163,10 +159,10 @@ function ContactOptions() {
                                 <h3 className="text-xl font-bold text-slate-900">{option.title}</h3>
                                 <p className="mt-3 text-sm text-slate-600">{option.description}</p>
                                 <p className="mt-4 text-sm font-bold text-slate-900">{option.availability}</p>
-                                <button className={`mt-6 inline-flex items-center gap-2 text-sm font-bold ${BRAND_TEXT_PRIMARY} transition-all hover:gap-3`}>
+                                <a href={option.href} className={`mt-6 inline-flex items-center gap-2 text-sm font-bold ${BRAND_TEXT_PRIMARY} transition-all hover:gap-3`}>
                                     <span>{option.action}</span>
                                     <ArrowRight className="h-4 w-4" />
-                                </button>
+                                </a>
                             </div>
                         </motion.div>
                     ))}
@@ -236,6 +232,7 @@ function FAQSection() {
                         >
                             <button
                                 onClick={() => setOpenIndex(openIndex === index ? null : index)}
+                                aria-expanded={openIndex === index}
                                 className="flex w-full items-center justify-between p-6 text-left transition-colors hover:bg-slate-50"
                             >
                                 <div className="flex items-center gap-4">
@@ -276,9 +273,9 @@ function FAQSection() {
 function SupportResources() {
     const resources = [
         { icon: BookOpen, title: 'Documentation', description: 'Comprehensive guides and API references', link: '/docs' },
-        { icon: Video, title: 'Video Tutorials', description: 'Step-by-step video walkthroughs', link: '#' },
-        { icon: Users, title: 'Community Forum', description: 'Connect with other operators', link: '#' },
-        { icon: FileText, title: 'Knowledge Base', description: 'Articles, tips, and best practices', link: '#' },
+        { icon: Rocket, title: 'Get started', description: 'The steps from first call to first booking', link: '/get-started' },
+        { icon: LayoutGrid, title: 'Features', description: 'What each product does', link: '/features' },
+        { icon: FileText, title: 'Products and plans', description: 'What is available and how it is agreed', link: '/pricing' },
     ];
 
     return (
@@ -323,43 +320,6 @@ function SupportResources() {
     );
 }
 
-// Status Section
-function StatusSection() {
-    return (
-        <section className="bg-gradient-to-b from-slate-50 to-white py-20 sm:py-28">
-            <div className="mx-auto max-w-7xl px-6 lg:px-8">
-                <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true }}
-                    className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-green-50 to-emerald-50 p-12 shadow-xl ring-2 ring-green-200"
-                >
-                    <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-2 lg:items-center">
-                        <div>
-                            <div className="inline-flex items-center gap-2 rounded-full bg-green-100 px-4 py-2">
-                                <div className="h-3 w-3 rounded-full bg-green-500 animate-pulse"></div>
-                                <span className="text-sm font-bold text-green-900">All Systems Operational</span>
-                            </div>
-                            <h2 className="mt-6 text-4xl font-black text-slate-900 lg:text-5xl">
-                                System Status
-                            </h2>
-                            <p className="mt-4 text-lg leading-relaxed text-slate-700">
-                                All services are running normally. We post interruptions and scheduled
-                                maintenance here, and email the operators a service affects.
-                            </p>
-                        </div>
-                        <div className="flex justify-center">
-                            <div className="flex h-48 w-48 items-center justify-center rounded-3xl bg-green-100 shadow-2xl lg:h-64 lg:w-64">
-                                <Clock className="h-32 w-32 text-green-600 lg:h-40 lg:w-40" />
-                            </div>
-                        </div>
-                    </div>
-                </motion.div>
-            </div>
-        </section>
-    );
-}
-
 // Contact Form Section
 function ContactFormSection() {
     const [formData, setFormData] = useState({
@@ -368,21 +328,16 @@ function ContactFormSection() {
         subject: '',
         message: '',
     });
-    const [status, setStatus] = useState<'idle' | 'loading' | 'success'>('idle');
+    const { status, error, send } = useMessageForm('support');
 
-    const handleSubmit = async (e: React.FormEvent) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setStatus('loading');
-        await new Promise(resolve => setTimeout(resolve, 1500));
-        setStatus('success');
-        setTimeout(() => {
-            setStatus('idle');
-            setFormData({ name: '', email: '', subject: '', message: '' });
-        }, 3000);
+        const sent = await send(e.currentTarget, formData);
+        if (sent) setFormData({ name: '', email: '', subject: '', message: '' });
     };
 
     return (
-        <section className="bg-white py-20 sm:py-28">
+        <section id="message" className="scroll-mt-24 bg-white py-20 sm:py-28">
             <div className="mx-auto max-w-3xl px-6 lg:px-8">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
@@ -404,13 +359,15 @@ function ContactFormSection() {
                     viewport={{ once: true }}
                     className="rounded-3xl border-2 border-slate-200 bg-white p-8 shadow-2xl lg:p-12"
                 >
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit} onFocus={prepareEmailSignup} onPointerDown={prepareEmailSignup} className="relative space-y-6" method="post">
                         <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">Your Name</label>
+                                <label htmlFor="support-name" className="block text-sm font-bold text-slate-900 mb-2">Your Name</label>
                                 <input
                                     type="text"
-                                    value={formData.name}
+                                    id="support-name"
+                                name="name"
+                                value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                                     required
                                     className="w-full rounded-xl border-2 border-slate-200 px-5 py-3.5 text-slate-900 transition-all focus:border-red-500 focus:outline-none"
@@ -418,10 +375,12 @@ function ContactFormSection() {
                                 />
                             </div>
                             <div>
-                                <label className="block text-sm font-bold text-slate-900 mb-2">Email Address</label>
+                                <label htmlFor="support-email" className="block text-sm font-bold text-slate-900 mb-2">Email Address</label>
                                 <input
                                     type="email"
-                                    value={formData.email}
+                                    id="support-email"
+                                name="email"
+                                value={formData.email}
                                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                                     required
                                     className="w-full rounded-xl border-2 border-slate-200 px-5 py-3.5 text-slate-900 transition-all focus:border-red-500 focus:outline-none"
@@ -430,9 +389,11 @@ function ContactFormSection() {
                             </div>
                         </div>
                         <div>
-                            <label className="block text-sm font-bold text-slate-900 mb-2">Subject</label>
+                            <label htmlFor="support-subject" className="block text-sm font-bold text-slate-900 mb-2">Subject</label>
                             <input
                                 type="text"
+                                id="support-subject"
+                                name="subject"
                                 value={formData.subject}
                                 onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
                                 required
@@ -441,8 +402,10 @@ function ContactFormSection() {
                             />
                         </div>
                         <div>
-                            <label className="block text-sm font-bold text-slate-900 mb-2">Message</label>
+                            <label htmlFor="support-message" className="block text-sm font-bold text-slate-900 mb-2">Message</label>
                             <textarea
+                                id="support-message"
+                                name="message"
                                 value={formData.message}
                                 onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                                 required
@@ -451,13 +414,16 @@ function ContactFormSection() {
                                 placeholder="Tell us more about your question or issue..."
                             />
                         </div>
+                        <SignupTrap />
+                        {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">{error}</p>}
+                        {status === 'sent' && <p role="status" className="rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800">Your message is with our team. We will reply by email.</p>}
                         <button
                             type="submit"
-                            disabled={status === 'loading'}
-                            className={`group flex w-full items-center justify-center gap-2 rounded-xl ${BRAND_COLOR_PRIMARY} px-8 py-4 text-base font-bold text-white shadow-lg transition-all ${BRAND_HOVER_PRIMARY} disabled:opacity-50`}
+                            disabled={status === 'sending'}
+                            className={`group flex w-full items-center justify-center gap-2 rounded-xl ${BRAND_COLOR_PRIMARY} px-8 py-4 text-base font-bold text-white shadow-lg transition-all ${BRAND_HOVER_PRIMARY} disabled:opacity-60`}
                         >
-                            {status === 'loading' ? 'Sending...' : status === 'success' ? '✓ Message Sent!' : 'Send Message'}
-                            {status === 'idle' && <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />}
+                            {status === 'sending' ? 'Sending…' : 'Send Message'}
+                            <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                         </button>
                     </form>
                 </motion.div>

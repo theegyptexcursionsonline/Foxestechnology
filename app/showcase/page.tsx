@@ -1141,7 +1141,7 @@ export default function ShowcasePage() {
               <Image src="/foxes1.png" alt="Foxes Technology" width={28} height={28} className="object-contain" />
               <span className="text-sm font-bold text-gray-400">Foxes Technology</span>
             </div>
-            <p className="text-xs text-gray-600">
+            <p className="text-xs text-gray-400">
               &copy; {new Date().getFullYear()} Foxes Technology. All rights reserved.
             </p>
           </div>

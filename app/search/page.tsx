@@ -2,6 +2,7 @@
 
 import { Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { Search, Filter, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { searchClient, ALGOLIA_INDEX_NAME, SearchHit, searchCategories, searchHitHref, searchHitLabel, searchHitText } from '@/lib/algolia';
@@ -93,21 +94,9 @@ function SearchContent() {
       <div className="min-h-screen bg-gray-50 pt-24 pb-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <Sparkles className="w-16 h-16 text-gray-400 mx-auto mb-6" />
-          <h1 className="text-3xl font-bold text-gray-900 mb-4">Search Not Configured</h1>
-          <p className="text-lg text-gray-600 mb-8">
-            To enable search functionality, please add your Algolia credentials to the .env.local file.
-          </p>
-          <div className="bg-white rounded-lg p-6 text-left max-w-2xl mx-auto">
-            <h2 className="font-bold text-gray-900 mb-4">Setup Instructions:</h2>
-            <ol className="list-decimal list-inside space-y-2 text-gray-600">
-              <li>Sign up for a free account at <a href="https://www.algolia.com/" target="_blank" rel="noopener noreferrer" className="text-red-600 hover:underline">algolia.com</a></li>
-              <li>Copy your Application ID and Search API Key</li>
-              <li>Create a .env.local file in your project root</li>
-              <li>Add your credentials (see .env.local.example for reference)</li>
-              <li>Run: npm run algolia:upload</li>
-              <li>Restart your development server</li>
-            </ol>
-          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-4">Search is not available right now</h1>
+          <p className="text-lg text-gray-600 mb-8">Everything is still here to browse.</p>
+          <Link href="/solutions" className="inline-flex min-h-11 items-center rounded-full bg-red-600 px-6 font-bold text-white hover:bg-red-700">See our products</Link>
         </div>
       </div>
     );

@@ -174,8 +174,8 @@ function OnboardingSteps() {
                                         <div>
                                             <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1">
                                                 <span className="text-xs font-bold text-slate-600">Step {step.number}</span>
-                                                <span className="text-xs text-slate-500">•</span>
-                                                <span className="text-xs text-slate-500">{step.time}</span>
+                                                <span className="text-xs text-slate-600">•</span>
+                                                <span className="text-xs text-slate-600">{step.time}</span>
                                             </div>
                                             <h3 className="mt-2 text-2xl font-black text-slate-900 lg:text-3xl">
                                                 {step.title}
