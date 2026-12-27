@@ -25,6 +25,8 @@ const COPY = {
   backToFoxes: { en: 'Foxes Technology', ar: 'Foxes Technology' },
   forOperators: { en: 'For operators', ar: 'للمشغلين' },
   solutions: { en: 'Solutions', ar: 'الحلول' },
+  currency: { en: 'Currency', ar: 'العملة' },
+  thisPage: { en: 'Now', ar: 'الحالية' },
 };
 
 const OPERATOR_PAGES: { slug: OperatorCategory; en: string; ar: string }[] = [
@@ -162,7 +164,7 @@ export default function OperatorHeader({
                       <span>{p[locale]}</span>
                       {isCurrent && (
                         <span className="text-[10px] font-semibold uppercase tracking-wider text-red-600">
-                          Now
+                          {COPY.thisPage[locale]}
                         </span>
                       )}
                     </Link>
@@ -192,6 +194,7 @@ export default function OperatorHeader({
           >
             <button
               type="button"
+              aria-label={`${COPY.currency[locale]}: ${currency}`}
               onClick={() => {
                 const hovered = openedByHover.current;
                 openedByHover.current = false;
@@ -317,7 +320,7 @@ export default function OperatorHeader({
                   <span>{p[locale]}</span>
                   {isCurrent && (
                     <span className="text-[10px] font-semibold uppercase tracking-wider text-red-600">
-                      Now
+                      {COPY.thisPage[locale]}
                     </span>
                   )}
                 </Link>
@@ -325,7 +328,7 @@ export default function OperatorHeader({
             })}
             <div className="mt-5">
               <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                Currency
+                {COPY.currency[locale]}
               </p>
               <div className="flex gap-2">
                 {CURRENCY_OPTIONS.map((opt) => (

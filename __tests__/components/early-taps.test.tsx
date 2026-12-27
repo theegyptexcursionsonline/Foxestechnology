@@ -4,7 +4,7 @@
  */
 import { act } from 'react';
 import { hydrateRoot, type Root } from 'react-dom/client';
-import { fireEvent } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CurrencyProvider } from '@/components/operators/CurrencyContext';
@@ -79,6 +79,20 @@ describe('before the page code arrives', () => {
     expect(list()).toBeNull();
     act(() => currencyButton().click());
     expect((window as unknown as { __foxesEarlyOpen?: string | null }).__foxesEarlyOpen).toBeNull();
+  });
+});
+
+describe('in Arabic', () => {
+  it('the phone menu has no English words of its own', () => {
+    const { container } = render(
+      <CurrencyProvider>
+        <OperatorHeader category="boat-operators" locale="ar" whatsappHref={null} ctaLabel="ابدأ" whatsappLabel="محادثة" />
+      </CurrencyProvider>,
+    );
+    fireEvent.click(container.querySelector('button[aria-label="Open menu"]')!);
+    expect(container.textContent).toContain('العملة');
+    expect(container.textContent).toContain('الحالية');
+    expect(container.textContent).not.toMatch(/Currency|Now/);
   });
 });
 

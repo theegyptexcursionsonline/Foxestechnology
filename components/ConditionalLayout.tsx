@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import ComingSoonContent from '@/app/ComingSoonContent';
 import { PAGES_NEEDING_ROOM_FOR_THE_HEADER } from '@/lib/page-top';
+import { isOpenBeforeLaunch } from '@/lib/public-pages';
 
 export default function ConditionalLayout({
   children,
@@ -16,26 +17,8 @@ export default function ConditionalLayout({
   // Check if coming soon mode is enabled
   const showComingSoon = process.env.NEXT_PUBLIC_SHOW_COMING_SOON === 'true';
 
-  // Pages that bypass coming soon mode (exact match).
-  // /request-access is the CRM-front gateway: it must stay reachable while the
-  // rest of the site is in coming-soon mode, so invited/approved prospects can
-  // request access to the Foxes solutions.
-  const comingSoonExcluded: string[] = ['/request-access'];
-
-  // Path prefixes that bypass coming soon mode (operator + solution landing pages are public)
-  const comingSoonExcludedPrefixes: string[] = [
-    '/operators/',
-    '/ar/operators/',
-    '/solutions/',
-    '/ar/solutions/',
-  ];
-
-  const isExcluded =
-    comingSoonExcluded.includes(pathname) ||
-    comingSoonExcludedPrefixes.some((prefix) => pathname.startsWith(prefix));
-
   // If coming soon mode is enabled, show coming soon page for all routes except excluded ones
-  if (showComingSoon && !isExcluded) {
+  if (showComingSoon && !isOpenBeforeLaunch(pathname)) {
     return <ComingSoonContent />;
   }
 
