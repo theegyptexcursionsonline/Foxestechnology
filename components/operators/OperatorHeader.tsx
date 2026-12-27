@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowRight, Menu, X, Check } from 'lucide-react';
 import type { OperatorCategory, Locale } from '@/lib/i18n/operators';
 import { CURRENCY_OPTIONS, type Currency } from '@/lib/currency';
 import { REQUEST_ACCESS_LABEL, requestAccessHrefFor } from '@/lib/contact';
+import { EARLY_OPEN_ATTRIBUTE, takeEarlyMenu } from '@/lib/earlyTaps';
 import { useCurrency } from './CurrencyContext';
 import ContactButton from './ContactButton';
 
@@ -59,7 +60,14 @@ export default function OperatorHeader({
   const [open, setOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [currencyOpen, setCurrencyOpen] = useState(false);
+  const openedByHover = useRef(false);
   const { currency, setCurrency } = useCurrency();
+
+  useEffect(() => {
+    const early = takeEarlyMenu();
+    if (early === 'currency') setCurrencyOpen(true);
+    if (early === 'menu') setOpen(true);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -170,12 +178,26 @@ export default function OperatorHeader({
           {/* Currency switcher */}
           <div
             className="relative hidden sm:block"
-            onMouseEnter={() => setCurrencyOpen(true)}
-            onMouseLeave={() => setCurrencyOpen(false)}
+            // Only a mouse hovers. A finger's tap also reports "enter", and the click that
+            // follows would close the list the same tap had just opened.
+            onPointerEnter={(e) => {
+              if (e.pointerType !== 'mouse') return;
+              openedByHover.current = true;
+              setCurrencyOpen(true);
+            }}
+            onMouseLeave={() => {
+              openedByHover.current = false;
+              setCurrencyOpen(false);
+            }}
           >
             <button
               type="button"
-              onClick={() => setCurrencyOpen((o) => !o)}
+              onClick={() => {
+                const hovered = openedByHover.current;
+                openedByHover.current = false;
+                setCurrencyOpen((o) => hovered || !o);
+              }}
+              {...{ [EARLY_OPEN_ATTRIBUTE]: 'currency' }}
               aria-haspopup="listbox"
               aria-expanded={currencyOpen}
               className={`inline-flex h-9 items-center gap-1 rounded-full border px-3 text-[12.5px] font-semibold transition ${
@@ -258,6 +280,7 @@ export default function OperatorHeader({
           <button
             type="button"
             onClick={() => setOpen((o) => !o)}
+            {...{ [EARLY_OPEN_ATTRIBUTE]: 'menu' }}
             className={`rounded-lg border p-2 lg:hidden ${
               scrolled
                 ? 'border-slate-200 text-slate-700'

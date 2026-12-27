@@ -1,6 +1,7 @@
 // app/layout.tsx
 import { Inter, Poppins, Tajawal, Manrope, IBM_Plex_Sans_Arabic } from 'next/font/google';
 import ConditionalLayout from '@/components/ConditionalLayout';
+import { EARLY_TAPS_SCRIPT } from '@/lib/earlyTaps';
 import './globals.css';
 import type { Metadata } from 'next';
 
@@ -84,6 +85,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body className={`${inter.variable} ${poppins.variable} ${tajawal.variable} ${manrope.variable} ${plexArabic.variable} font-inter bg-white text-slate-800 antialiased`}>
+        {/* Remembers a menu tapped before the page's code arrives (#3300). */}
+        <script dangerouslySetInnerHTML={{ __html: EARLY_TAPS_SCRIPT }} />
         <ConditionalLayout>{children}</ConditionalLayout>
       </body>
     </html>
