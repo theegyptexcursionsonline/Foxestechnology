@@ -1,5 +1,6 @@
 import algoliasearch from 'algoliasearch/lite';
 import type { SearchClient } from 'instantsearch.js';
+import { SITE_SEARCH_INDEX } from './searchIndex';
 
 // Algolia configuration - only initialize if credentials are available
 const appId = process.env.NEXT_PUBLIC_ALGOLIA_APP_ID || '';
@@ -12,7 +13,8 @@ export const searchClient: SearchClient | null = appId && apiKey
   ? (algoliasearch(appId, apiKey) as unknown as SearchClient)
   : null;
 
-export const ALGOLIA_INDEX_NAME = process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME || 'foxes_technology';
+// Named in the code, not in a setting: the setting on the host names another product's index.
+export const ALGOLIA_INDEX_NAME = SITE_SEARCH_INDEX;
 
 // Search configuration
 export const searchConfig = {
@@ -29,10 +31,10 @@ export interface SearchReference {
 }
 
 /**
- * A record from the search index. The index holds two shapes: site pages (string category and
- * an internal `url`) and catalogue records synced from the booking platform, whose `category`
- * is a `{ _id, name }` reference and which have no page on this site. Render fields through
- * the helpers below rather than directly — rendering a reference object crashes the page.
+ * A record from the search index. Ours are pages of this site (a string category and an
+ * internal `url`). Render fields through the helpers below rather than directly: they also
+ * survive a record of another shape, such as the catalogue records with `{ _id, name }`
+ * references this search met until 28 Dec 2026 (lib/searchIndex.ts).
  */
 export interface SearchHit {
   objectID: string;

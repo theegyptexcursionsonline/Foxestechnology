@@ -31,7 +31,7 @@ describe('lib/algolia', () => {
 
     it('should have default value when env var is not set', () => {
       if (!process.env.NEXT_PUBLIC_ALGOLIA_INDEX_NAME) {
-        expect(ALGOLIA_INDEX_NAME).toBe('foxes_technology');
+        expect(ALGOLIA_INDEX_NAME).toBe('foxes_website');
       }
     });
   });
