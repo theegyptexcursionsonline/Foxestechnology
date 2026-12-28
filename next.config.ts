@@ -1,8 +1,38 @@
 // next.config.js
+
+// The pages written in Arabic, after /ar. __tests__/config/language-addresses.test.ts keeps
+// this list the same as the pages in app/ar.
+const ARABIC_PAGES = [
+  'pricing',
+  'solutions/ai-voice',
+  'solutions/ai-search',
+  'operators/boat-operators',
+  'operators/dinner-cruises',
+  'operators/diving-centres',
+  'operators/tour-agencies',
+  'operators/water-sports',
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+
+  // People type and share /ar and /en, and both answered "not found". English has no prefix
+  // here, and an Arabic address leads to the English page only where no Arabic one exists.
+  // Temporary, so that a page written in Arabic later is not hidden by a remembered redirect.
+  async redirects() {
+    return [
+      { source: '/en', destination: '/', permanent: false },
+      { source: '/en/:path*', destination: '/:path*', permanent: false },
+      // The home page is English only, and /ar/pricing waits for the opening: this page is
+      // Arabic and open today.
+      { source: '/ar', destination: '/ar/solutions/ai-voice', permanent: false },
+      // This form reads in Arabic by its own setting.
+      { source: '/ar/request-access', destination: '/request-access?lang=ar', permanent: false },
+      { source: `/ar/:path((?!(?:${ARABIC_PAGES.join('|')})/?$).+)`, destination: '/:path', permanent: false },
+    ];
+  },
 
   // No other website may show these pages inside its own: a copy in a frame could
   // collect what a visitor types into the sign-up forms.
